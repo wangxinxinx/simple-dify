@@ -4,7 +4,6 @@ import {
   Box,
   Button,
   Paper,
-  Grid,
   Card,
   CardContent,
   Drawer,
@@ -14,15 +13,7 @@ import {
   ListItemText,
   Toolbar,
   IconButton,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   TextField,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
   Chip,
 } from '@mui/material';
 import {
@@ -50,7 +41,7 @@ import ReactFlow, {
   Connection,
   ConnectionMode,
   Panel,
-  MarkerType,
+  ReactFlowProvider,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 import NodeConfigPanel from '../components/Workflow/NodeConfigPanel';
@@ -81,7 +72,7 @@ const initialNodes: Node[] = [
 
 const initialEdges: Edge[] = [];
 
-const WorkflowEditor: React.FC = () => {
+const WorkflowEditorContent: React.FC = () => {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const [drawerOpen, setDrawerOpen] = useState(true);
@@ -109,6 +100,54 @@ const WorkflowEditor: React.FC = () => {
   const onConnect = useCallback(
     (params: Connection) => setEdges((eds) => addEdge(params, eds)),
     [setEdges]
+  );
+
+  const onDragOver = useCallback((event: React.DragEvent) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+  }, []);
+
+  const onDrop = useCallback(
+    (event: React.DragEvent) => {
+      event.preventDefault();
+
+      const reactFlowBounds = (event.target as Element).getBoundingClientRect();
+      const nodeTypeData = event.dataTransfer.getData('application/json');
+      
+      if (!nodeTypeData) return;
+
+      const nodeType = JSON.parse(nodeTypeData);
+      const position = {
+        x: event.clientX - reactFlowBounds.left - 60,
+        y: event.clientY - reactFlowBounds.top - 20,
+      };
+
+      const newNode: Node = {
+        id: `node_${Date.now()}`,
+        type: 'default',
+        position,
+        data: {
+          label: nodeType.label,
+          type: nodeType.type,
+          config: {}
+        },
+        style: {
+          background: `linear-gradient(135deg, ${nodeType.color} 0%, ${nodeType.color}dd 100%)`,
+          color: 'white',
+          border: 'none',
+          borderRadius: '12px',
+          padding: '12px 16px',
+          fontSize: '14px',
+          fontWeight: 'bold',
+          boxShadow: `0 4px 12px ${nodeType.color}40`,
+          minWidth: '120px',
+          textAlign: 'center',
+        },
+      };
+
+      setNodes((nds) => nds.concat(newNode));
+    },
+    [setNodes]
   );
 
   const addNode = (nodeType: any) => {
@@ -159,138 +198,7 @@ const WorkflowEditor: React.FC = () => {
     // 这里可以添加运行工作流的逻辑
   };
 
-  const renderNodeConfig = () => {
-    if (!selectedNode) return null;
 
-    const nodeType = selectedNode.data.type;
-
-    switch (nodeType) {
-      case 'ai':
-        return (
-          <Grid container spacing={2}>
-            <Grid item xs={12}>
-              <FormControl fullWidth>
-                <InputLabel>AI 模型</InputLabel>
-                <Select
-                  value={selectedNode.data.config.model || 'gpt-3.5-turbo'}
-                  label="AI 模型"
-                >
-                  <MenuItem value="gpt-3.5-turbo">GPT-3.5 Turbo</MenuItem>
-                  <MenuItem value="gpt-4">GPT-4</MenuItem>
-                  <MenuItem value="claude-3">Claude-3</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12}>
-              <TextField
-                fullWidth
-                multiline
-                rows={4}
-                label="提示词"
-                defaultValue={selectedNode.data.config.prompt || ''}
-              />
-            </Grid>
-            <Grid item xs={6}>
-              <TextField
-                fullWidth
-                type="number"
-                label="温度"
-                defaultValue={selectedNode.data.config.temperature || 0.7}
-                inputProps={{ min: 0, max: 2, step: 0.1 }}
-              />
-            </Grid>
-            <Grid item xs={6}>
-              <TextField
-                fullWidth
-                type="number"
-                label="最大令牌"
-                defaultValue={selectedNode.data.config.maxTokens || 2048}
-              />
-            </Grid>
-          </Grid>
-        );
-      case 'http':
-        return (
-          <Grid container spacing={2}>
-            <Grid item xs={12}>
-              <FormControl fullWidth>
-                <InputLabel>请求方法</InputLabel>
-                <Select
-                  value={selectedNode.data.config.method || 'GET'}
-                  label="请求方法"
-                >
-                  <MenuItem value="GET">GET</MenuItem>
-                  <MenuItem value="POST">POST</MenuItem>
-                  <MenuItem value="PUT">PUT</MenuItem>
-                  <MenuItem value="DELETE">DELETE</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12}>
-              <TextField
-                fullWidth
-                label="URL"
-                defaultValue={selectedNode.data.config.url || ''}
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <TextField
-                fullWidth
-                multiline
-                rows={3}
-                label="请求头 (JSON)"
-                defaultValue={selectedNode.data.config.headers || '{}'}
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <TextField
-                fullWidth
-                multiline
-                rows={3}
-                label="请求体 (JSON)"
-                defaultValue={selectedNode.data.config.body || '{}'}
-              />
-            </Grid>
-          </Grid>
-        );
-      case 'code':
-        return (
-          <Grid container spacing={2}>
-            <Grid item xs={12}>
-              <FormControl fullWidth>
-                <InputLabel>编程语言</InputLabel>
-                <Select
-                  value={selectedNode.data.config.language || 'javascript'}
-                  label="编程语言"
-                >
-                  <MenuItem value="javascript">JavaScript</MenuItem>
-                  <MenuItem value="python">Python</MenuItem>
-                  <MenuItem value="sql">SQL</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12}>
-              <TextField
-                fullWidth
-                multiline
-                rows={8}
-                label="代码"
-                defaultValue={selectedNode.data.config.code || '// 在这里编写代码\nfunction process(input) {\n  return input;\n}'}
-                sx={{ fontFamily: 'monospace' }}
-              />
-            </Grid>
-          </Grid>
-        );
-      default:
-        return (
-          <TextField
-            fullWidth
-            label="节点名称"
-            defaultValue={selectedNode.data.label}
-          />
-        );
-    }
-  };
 
   return (
     <Box sx={{ height: '100vh', display: 'flex' }}>
@@ -318,22 +226,42 @@ const WorkflowEditor: React.FC = () => {
             <CloseIcon />
           </IconButton>
         </Toolbar>
+        <Box sx={{ px: 2, py: 1, bgcolor: '#e3f2fd' }}>
+          <Typography variant="caption" color="primary" sx={{ fontWeight: 'bold' }}>
+            💡 拖拽节点到画布或点击添加
+          </Typography>
+        </Box>
         <List>
           {nodeTypes.map((nodeType) => (
             <ListItem
-              button
               key={nodeType.type}
-              onClick={() => addNode(nodeType)}
               sx={{
+                cursor: 'grab',
+                '&:active': { cursor: 'grabbing' },
                 '&:hover': {
-                  backgroundColor: 'rgba(0, 0, 0, 0.04)',
+                  backgroundColor: `${nodeType.color}15`,
+                  transform: 'translateX(4px)',
                 },
+                transition: 'all 0.2s ease',
+                borderRadius: 2,
+                mb: 0.5,
+                mx: 1,
               }}
+              draggable
+              onDragStart={(event) => {
+                event.dataTransfer.setData('application/reactflow', nodeType.type);
+                event.dataTransfer.setData('application/json', JSON.stringify(nodeType));
+                event.dataTransfer.effectAllowed = 'move';
+              }}
+              onClick={() => addNode(nodeType)}
             >
-              <ListItemIcon sx={{ color: nodeType.color }}>
+              <ListItemIcon sx={{ color: nodeType.color, minWidth: 36 }}>
                 {nodeType.icon}
               </ListItemIcon>
-              <ListItemText primary={nodeType.label} />
+              <ListItemText 
+                primary={nodeType.label}
+                primaryTypographyProps={{ fontSize: '0.9rem', fontWeight: 500 }}
+              />
             </ListItem>
           ))}
         </List>
@@ -394,8 +322,16 @@ const WorkflowEditor: React.FC = () => {
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
             onNodeClick={onNodeClick}
+            onDragOver={onDragOver}
+            onDrop={onDrop}
             connectionMode={ConnectionMode.Loose}
             fitView
+            style={{ background: '#fafafa' }}
+            connectionLineStyle={{ stroke: '#2196f3', strokeWidth: 2 }}
+            defaultEdgeOptions={{
+              animated: true,
+              style: { stroke: '#2196f3', strokeWidth: 2 },
+            }}
           >
             <Background />
             <Controls />
@@ -416,30 +352,22 @@ const WorkflowEditor: React.FC = () => {
         </Box>
       </Box>
 
-      {/* 节点配置对话框 */}
-      <Dialog
+      {/* 节点配置右侧面板 */}
+      <NodeConfigPanel
         open={configPanelOpen}
+        node={selectedNode}
         onClose={() => setConfigPanelOpen(false)}
-        maxWidth="md"
-        fullWidth
-      >
-        <DialogTitle>
-          节点配置 - {selectedNode?.data.label}
-        </DialogTitle>
-        <DialogContent>
-          {renderNodeConfig()}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setConfigPanelOpen(false)}>取消</Button>
-          <Button 
-            onClick={() => updateNodeConfig({})} 
-            variant="contained"
-          >
-            保存
-          </Button>
-        </DialogActions>
-      </Dialog>
+        onSave={updateNodeConfig}
+      />
     </Box>
+  );
+};
+
+const WorkflowEditor: React.FC = () => {
+  return (
+    <ReactFlowProvider>
+      <WorkflowEditorContent />
+    </ReactFlowProvider>
   );
 };
 
