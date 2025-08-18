@@ -30,8 +30,10 @@ import {
   AccountTree,
   Add as AddWorkflowIcon,
   Launch as LaunchIcon,
+  Chat as TestIcon,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
+import AgentChatTest from '../components/Chat/AgentChatTest';
 
 interface Agent {
   id: string;
@@ -78,6 +80,7 @@ function TabPanel(props: TabPanelProps) {
 
 const AgentDevelopment: React.FC = () => {
   const navigate = useNavigate();
+  const [selectedAgentForChat, setSelectedAgentForChat] = useState<Agent | null>(null);
   const [agents, setAgents] = useState<Agent[]>([
     {
       id: '1',
@@ -210,10 +213,11 @@ const AgentDevelopment: React.FC = () => {
   };
 
   return (
-    <Box>
+    <Box sx={{ height: 'calc(100vh - 120px)', display: 'flex', flexDirection: 'column' }}>
+      {/* 页面头部 */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#1976d2' }}>
-          智能体开发
+          智能体开发与测试
         </Typography>
         <Button
           variant="contained"
@@ -224,9 +228,17 @@ const AgentDevelopment: React.FC = () => {
         </Button>
       </Box>
 
-      <Grid container spacing={3}>
-        {agents.map((agent) => (
-          <Grid item xs={12} md={6} lg={4} key={agent.id}>
+      {/* 主要内容区域 - 左右分栏 */}
+      <Box sx={{ flexGrow: 1, display: 'flex', gap: 3, minHeight: 0 }}>
+        {/* 左侧：智能体列表 */}
+        <Box sx={{ width: '50%', display: 'flex', flexDirection: 'column' }}>
+          <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold' }}>
+            智能体列表
+          </Typography>
+          <Box sx={{ flexGrow: 1, overflow: 'auto' }}>
+            <Grid container spacing={2}>
+              {agents.map((agent) => (
+                <Grid item xs={12} key={agent.id}>
             <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
               <CardContent sx={{ flexGrow: 1 }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
@@ -271,33 +283,63 @@ const AgentDevelopment: React.FC = () => {
                   </Box>
                 )}
               </CardContent>
-              <Box sx={{ p: 2, pt: 0, display: 'flex', gap: 1 }}>
-                <IconButton
-                  color="primary"
-                  onClick={() => toggleAgentStatus(agent.id)}
+              <Box sx={{ p: 2, pt: 0, display: 'flex', gap: 1, justifyContent: 'space-between' }}>
+                <Box sx={{ display: 'flex', gap: 1 }}>
+                  <IconButton
+                    color="primary"
+                    onClick={() => toggleAgentStatus(agent.id)}
+                    size="small"
+                  >
+                    {agent.status === 'running' ? <StopIcon /> : <PlayIcon />}
+                  </IconButton>
+                  <IconButton
+                    color="primary"
+                    onClick={() => handleEditAgent(agent)}
+                    size="small"
+                  >
+                    <EditIcon />
+                  </IconButton>
+                  <IconButton
+                    color="error"
+                    onClick={() => handleDeleteAgent(agent.id)}
+                    size="small"
+                  >
+                    <DeleteIcon />
+                  </IconButton>
+                </Box>
+                <Button
                   size="small"
+                  variant={selectedAgentForChat?.id === agent.id ? "contained" : "outlined"}
+                  onClick={() => setSelectedAgentForChat(agent)}
+                  startIcon={<TestIcon />}
+                  disabled={agent.status !== 'running'}
                 >
-                  {agent.status === 'running' ? <StopIcon /> : <PlayIcon />}
-                </IconButton>
-                <IconButton
-                  color="primary"
-                  onClick={() => handleEditAgent(agent)}
-                  size="small"
-                >
-                  <EditIcon />
-                </IconButton>
-                <IconButton
-                  color="error"
-                  onClick={() => handleDeleteAgent(agent.id)}
-                  size="small"
-                >
-                  <DeleteIcon />
-                </IconButton>
+                  {selectedAgentForChat?.id === agent.id ? '测试中' : '测试'}
+                </Button>
               </Box>
             </Card>
           </Grid>
-        ))}
-      </Grid>
+              ))}
+            </Grid>
+          </Box>
+        </Box>
+
+        {/* 右侧：聊天测试区域 */}
+        <Box sx={{ width: '50%', display: 'flex', flexDirection: 'column' }}>
+          <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold' }}>
+            聊天测试
+          </Typography>
+          <Box sx={{ flexGrow: 1, minHeight: 0 }}>
+            <AgentChatTest 
+              agent={selectedAgentForChat} 
+              workflows={workflows}
+              onAgentUpdate={(updatedAgent) => {
+                setAgents(agents.map(a => a.id === updatedAgent.id ? updatedAgent : a));
+              }}
+            />
+          </Box>
+        </Box>
+      </Box>
 
       {/* 创建/编辑智能体对话框 */}
       <Dialog open={open} onClose={() => setOpen(false)} maxWidth="md" fullWidth>
