@@ -35,7 +35,7 @@ import {
   Http as HttpIcon,
   CallSplit as IfElseIcon,
   Functions as VariableIcon,
-  Template as TemplateIcon,
+  Transform as TemplateIcon,
 } from '@mui/icons-material';
 import { Node } from 'reactflow';
 

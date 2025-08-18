@@ -35,7 +35,7 @@ import {
   CallSplit as IfElseIcon,
   Repeat as IterationIcon,
   Functions as VariableAssignerIcon,
-  Template as TemplateTransformIcon,
+  Transform as TemplateTransformIcon,
   Save as SaveIcon,
   PlayCircle as RunIcon,
   Settings as SettingsIcon,
