@@ -5,7 +5,7 @@ import CssBaseline from '@mui/material/CssBaseline';
 import Layout from './components/Layout/Layout';
 import Dashboard from './pages/Dashboard';
 import AgentDevelopment from './pages/AgentDevelopment';
-import WorkflowEditor from './pages/WorkflowEditor';
+import ModernWorkflowEditor from './pages/ModernWorkflowEditor';
 import Settings from './pages/Settings';
 import ChatTest from './pages/ChatTest';
 import Templates from './pages/Templates';
@@ -112,7 +112,7 @@ function App() {
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/agents" element={<AgentDevelopment />} />
-            <Route path="/workflows" element={<WorkflowEditor />} />
+            <Route path="/workflows" element={<ModernWorkflowEditor />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/chat" element={<ChatTest />} />
             <Route path="/templates" element={<Templates />} />

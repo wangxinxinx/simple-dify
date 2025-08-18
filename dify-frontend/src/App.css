@@ -120,3 +120,47 @@
   transform: translateY(-1px);
   box-shadow: 0 4px 8px rgba(0,0,0,0.2);
 }
+
+/* Modern Workflow Editor Styles */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.react-flow__node-default {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.react-flow__node-default:hover {
+  transform: scale(1.05);
+  z-index: 1000;
+}
+
+.react-flow__node-default.selected {
+  transform: scale(1.1);
+  box-shadow: 0 8px 32px rgba(59, 130, 246, 0.3) !important;
+  z-index: 1001;
+}
+
+.react-flow__edge-path {
+  transition: stroke 0.2s ease;
+}
+
+.react-flow__edge:hover .react-flow__edge-path {
+  stroke: #1D4ED8 !important;
+  stroke-width: 3 !important;
+}
+
+/* IDE Style Enhancements */
+.workflow-node-library {
+  background: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%);
+}
+
+.workflow-canvas {
+  background: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%);
+}
+
+.node-config-panel {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+}

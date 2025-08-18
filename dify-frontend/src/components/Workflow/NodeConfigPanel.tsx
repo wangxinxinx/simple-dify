@@ -319,39 +319,57 @@ const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
       onClose={onClose}
       sx={{
         '& .MuiDrawer-paper': {
-          width: 420,
+          width: 480,
           boxSizing: 'border-box',
+          background: '#FFFFFF',
+          borderLeft: '1px solid #E5E7EB',
+          boxShadow: '-4px 0 24px rgba(0, 0, 0, 0.05)',
         },
       }}
     >
       {node && (
         <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
           {/* 头部 */}
-          <Paper
-            sx={{
-              p: 3,
-              background: `linear-gradient(135deg, ${getNodeColor(node.data.type)} 0%, ${getNodeColor(node.data.type)}dd 100%)`,
-              color: 'white',
-              borderRadius: 0,
-            }}
-          >
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Box sx={{ 
+            p: 3, 
+            borderBottom: '1px solid #F3F4F6',
+            background: 'linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%)',
+          }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                {getNodeIcon(node.data.type)}
+                <Box sx={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: '12px',
+                  background: `linear-gradient(135deg, ${getNodeColor(node.data.type)} 0%, ${getNodeColor(node.data.type)}dd 100%)`,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: 'white',
+                  boxShadow: `0 4px 12px ${getNodeColor(node.data.type)}30`,
+                }}>
+                  {getNodeIcon(node.data.type)}
+                </Box>
                 <Box>
-                  <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-                    节点配置
-                  </Typography>
-                  <Typography variant="body2" sx={{ opacity: 0.9 }}>
+                  <Typography variant="h6" sx={{ fontWeight: '600', color: '#1F2937', mb: 0.5 }}>
                     {node.data.label}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    节点配置
                   </Typography>
                 </Box>
               </Box>
-              <IconButton onClick={onClose} sx={{ color: 'white' }}>
+              <IconButton 
+                onClick={onClose} 
+                sx={{ 
+                  color: '#6B7280',
+                  '&:hover': { bgcolor: '#F3F4F6' }
+                }}
+              >
                 <CloseIcon />
               </IconButton>
             </Box>
-          </Paper>
+          </Box>
 
           {/* 节点类型信息 */}
           <Box sx={{ p: 2, bgcolor: '#f8f9fa' }}>
@@ -375,17 +393,33 @@ const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
 
           {/* 配置内容 */}
           <Box sx={{ flexGrow: 1, overflow: 'auto', p: 3 }}>
-            <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold' }}>
+            <Typography variant="h6" sx={{ mb: 3, fontWeight: '600', color: '#1F2937' }}>
               配置参数
             </Typography>
-            {renderConfigFields()}
+            <Box sx={{ 
+              '& .MuiTextField-root': { mb: 2 },
+              '& .MuiFormControl-root': { mb: 2 },
+            }}>
+              {renderConfigFields()}
+            </Box>
           </Box>
 
           {/* 底部操作栏 */}
-          <Divider />
-          <Box sx={{ p: 3, bgcolor: '#f8f9fa' }}>
+          <Box sx={{ 
+            p: 3, 
+            borderTop: '1px solid #F3F4F6',
+            background: 'linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%)',
+          }}>
             <Box sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }}>
-              <Button variant="outlined" onClick={onClose}>
+              <Button 
+                variant="outlined" 
+                onClick={onClose}
+                sx={{
+                  borderColor: '#D1D5DB',
+                  color: '#6B7280',
+                  '&:hover': { borderColor: '#9CA3AF', bgcolor: '#F9FAFB' }
+                }}
+              >
                 取消
               </Button>
               <Button
@@ -393,7 +427,11 @@ const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
                 startIcon={<SaveIcon />}
                 onClick={handleSave}
                 sx={{
-                  background: `linear-gradient(45deg, ${getNodeColor(node.data.type)} 30%, ${getNodeColor(node.data.type)}dd 90%)`,
+                  background: `linear-gradient(135deg, ${getNodeColor(node.data.type)} 0%, ${getNodeColor(node.data.type)}dd 100%)`,
+                  boxShadow: `0 4px 12px ${getNodeColor(node.data.type)}30`,
+                  '&:hover': {
+                    boxShadow: `0 6px 16px ${getNodeColor(node.data.type)}40`,
+                  }
                 }}
               >
                 保存配置
