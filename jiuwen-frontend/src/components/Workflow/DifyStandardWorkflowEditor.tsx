@@ -25,6 +25,19 @@ import {
   CardContent,
   Collapse,
   Avatar,
+  Tabs,
+  Tab,
+  Breadcrumbs,
+  Link,
+  ButtonGroup,
+  Badge,
+  AppBar,
+  Toolbar,
+  useTheme,
+  alpha,
+  Slider,
+  FormControlLabel,
+  Checkbox,
 } from '@mui/material';
 import {
   PlayArrow as StartIcon,
@@ -48,6 +61,23 @@ import {
   ChevronRight as ChevronRightIcon,
   Search as SearchIcon,
   MoreVert as MoreVertIcon,
+  Fullscreen as FullscreenIcon,
+  FullscreenExit as FullscreenExitIcon,
+  ZoomIn as ZoomInIcon,
+  ZoomOut as ZoomOutIcon,
+  CenterFocusStrong as CenterFocusIcon,
+  GridOn as GridIcon,
+  Download as DownloadIcon,
+  Upload as UploadIcon,
+  Share as ShareIcon,
+  BugReport as DebugIcon,
+  Timeline as TimelineIcon,
+  AccountTree as WorkflowIcon,
+  DataObject as VariableIcon,
+  History as HistoryIcon,
+  Tune as TuneIcon,
+  AutoAwesome as AutoIcon,
+  Layers as LayersIcon,
 } from '@mui/icons-material';
 import ReactFlow, {
   Node,
@@ -728,7 +758,7 @@ const DifyStandardEdge = ({
   );
 };
 
-// 左侧节点库组件 - Dify 标准设计
+// 左侧节点库组件 - 增强版多标签页设计
 const DifyNodeLibrary = ({ 
   isCollapsed, 
   onToggleCollapse, 
@@ -738,6 +768,7 @@ const DifyNodeLibrary = ({
   onToggleCollapse: () => void;
   onDragStart: (event: React.DragEvent, nodeType: string) => void;
 }) => {
+  const [activeTab, setActiveTab] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
   const [expandedCategories, setExpandedCategories] = useState<string[]>(['basic', 'model', 'logic', 'transform']);
 
@@ -748,6 +779,34 @@ const DifyNodeLibrary = ({
         : [...prev, category]
     );
   };
+
+  // 标签页定义
+  const panelTabs = [
+    {
+      id: 'nodes',
+      label: '节点库',
+      icon: <LayersIcon />,
+      badge: Object.keys(DIFY_NODE_TYPES).length,
+    },
+    {
+      id: 'variables',
+      label: '变量',
+      icon: <VariableIcon />,
+      badge: 5,
+    },
+    {
+      id: 'history',
+      label: '历史',
+      icon: <HistoryIcon />,
+      badge: null,
+    },
+    {
+      id: 'templates',
+      label: '模板',
+      icon: <AutoIcon />,
+      badge: 3,
+    },
+  ];
 
   const filteredNodes = useMemo(() => {
     const nodes = Object.entries(DIFY_NODE_TYPES);
@@ -959,6 +1018,15 @@ const DifyStandardWorkflowEditor: React.FC = () => {
   const [executionStep, setExecutionStep] = useState(0);
   const [dragPreview, setDragPreview] = useState<{ x: number; y: number; type: string } | null>(null);
   const [isConnecting, setIsConnecting] = useState(false);
+  const [layoutConfig, setLayoutConfig] = useState({
+    leftPanelWidth: 280,
+    rightPanelWidth: 400,
+    leftPanelCollapsed: false,
+    rightPanelCollapsed: true,
+    fullscreen: false,
+    showGrid: true,
+    showMiniMap: true,
+  });
 
   // 节点类型映射
   const nodeTypes = useMemo(() => ({
@@ -1304,80 +1372,180 @@ const DifyStandardWorkflowEditor: React.FC = () => {
 
   return (
     <Box sx={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* 顶部工具栏 */}
-      <Paper
+      {/* 增强的顶部工具栏 */}
+      <AppBar 
+        position="static" 
         elevation={0}
         sx={{
-          height: 64,
-          borderBottom: '1px solid #e2e8f0',
-          display: 'flex',
-          alignItems: 'center',
-          px: 3,
-          gap: 2,
           backgroundColor: '#ffffff',
+          borderBottom: '1px solid #e5e7eb',
+          color: '#1f2937',
+          height: 64,
         }}
       >
-        <TextField
-          value={workflowName}
-          onChange={(e) => setWorkflowName(e.target.value)}
-          variant="standard"
-          sx={{
-            '& .MuiInput-input': {
-              fontSize: '18px',
-              fontWeight: 600,
-              color: '#1f2937',
-            },
-            '& .MuiInput-underline:before': {
-              borderBottom: 'none',
-            },
-            '& .MuiInput-underline:after': {
-              borderBottom: '2px solid #3b82f6',
-            },
-          }}
-        />
-        
-        <Box sx={{ flex: 1 }} />
-        
-        <Chip
-          label={isRunning ? "运行中" : "已停止"}
-          color={isRunning ? "success" : "default"}
-          size="small"
-          icon={isRunning ? <RunIcon /> : undefined}
-        />
-        
-        <Button
-          variant="outlined"
-          startIcon={<SaveIcon />}
-          sx={{ borderRadius: '8px' }}
-        >
-          保存
-        </Button>
-        
-        <Button
-          variant="contained"
-          startIcon={<RunIcon />}
-          onClick={simulateWorkflowExecution}
-          sx={{
-            borderRadius: '8px',
-            background: isRunning 
-              ? 'linear-gradient(45deg, #ef4444, #f97316)' 
-              : 'linear-gradient(45deg, #3b82f6, #06b6d4)',
-          }}
-        >
-          {isRunning ? '停止' : '运行'}
-        </Button>
-        
-        <IconButton>
-          <SettingsIcon />
-        </IconButton>
-      </Paper>
+        <Toolbar sx={{ minHeight: '64px !important', px: 3 }}>
+          {/* 工作流名称和面包屑 */}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flex: 1 }}>
+            <WorkflowIcon sx={{ color: '#3b82f6' }} />
+            
+            <Breadcrumbs separator="›" sx={{ color: '#6b7280' }}>
+              <Link color="inherit" href="#" sx={{ fontSize: '14px' }}>
+                工作流
+              </Link>
+              <TextField
+                value={workflowName}
+                onChange={(e) => setWorkflowName(e.target.value)}
+                variant="standard"
+                sx={{
+                  '& .MuiInput-input': {
+                    fontSize: '16px',
+                    fontWeight: 600,
+                    color: '#1f2937',
+                    py: 0,
+                  },
+                  '& .MuiInput-underline:before': {
+                    borderBottom: 'none',
+                  },
+                  '& .MuiInput-underline:after': {
+                    borderBottom: '2px solid #3b82f6',
+                  },
+                }}
+              />
+            </Breadcrumbs>
+
+            {/* 状态指示 */}
+            <Chip
+              label={isRunning ? "运行中" : "已停止"}
+              color={isRunning ? "warning" : "default"}
+              size="small"
+              icon={isRunning ? <RunIcon /> : undefined}
+              sx={{
+                height: 24,
+                fontSize: '12px',
+                animation: isRunning ? 'pulse 2s infinite' : 'none',
+              }}
+            />
+          </Box>
+
+          {/* 工具栏按钮组 */}
+          <Box sx={{ display: 'flex', gap: 1 }}>
+            {/* 文件操作组 */}
+            <ButtonGroup size="small" variant="outlined">
+              <Tooltip title="保存工作流 (Ctrl+S)">
+                <Button
+                  startIcon={<SaveIcon />}
+                  sx={{ minWidth: 'auto', px: 2 }}
+                >
+                  保存
+                </Button>
+              </Tooltip>
+              <Tooltip title="导入工作流">
+                <Button
+                  startIcon={<UploadIcon />}
+                  sx={{ minWidth: 'auto', px: 1.5 }}
+                />
+              </Tooltip>
+              <Tooltip title="导出工作流">
+                <Button
+                  startIcon={<DownloadIcon />}
+                  sx={{ minWidth: 'auto', px: 1.5 }}
+                />
+              </Tooltip>
+            </ButtonGroup>
+
+            {/* 执行操作组 */}
+            <ButtonGroup size="small" variant="outlined">
+              <Tooltip title={isRunning ? "停止执行 (Space)" : "运行工作流 (Space)"}>
+                <Button
+                  startIcon={<RunIcon />}
+                  onClick={simulateWorkflowExecution}
+                  sx={{
+                    minWidth: 'auto',
+                    px: 2,
+                    color: isRunning ? '#ef4444' : '#10b981',
+                    borderColor: isRunning ? '#ef4444' : '#10b981',
+                    '&:hover': {
+                      borderColor: isRunning ? '#dc2626' : '#059669',
+                      backgroundColor: isRunning ? alpha('#ef4444', 0.05) : alpha('#10b981', 0.05),
+                    },
+                  }}
+                >
+                  {isRunning ? '停止' : '运行'}
+                </Button>
+              </Tooltip>
+              <Tooltip title="调试模式">
+                <Button
+                  startIcon={<DebugIcon />}
+                  sx={{ minWidth: 'auto', px: 1.5 }}
+                />
+              </Tooltip>
+            </ButtonGroup>
+
+            {/* 视图操作组 */}
+            <ButtonGroup size="small" variant="outlined">
+              <Tooltip title={layoutConfig.fullscreen ? "退出全屏 (F11)" : "全屏模式 (F11)"}>
+                <Button
+                  startIcon={layoutConfig.fullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}
+                  onClick={() => setLayoutConfig(prev => ({ ...prev, fullscreen: !prev.fullscreen }))}
+                  sx={{ minWidth: 'auto', px: 1.5 }}
+                />
+              </Tooltip>
+              <Tooltip title="网格显示">
+                <Button
+                  startIcon={<GridIcon />}
+                  onClick={() => setLayoutConfig(prev => ({ ...prev, showGrid: !prev.showGrid }))}
+                  sx={{ 
+                    minWidth: 'auto', 
+                    px: 1.5,
+                    color: layoutConfig.showGrid ? '#3b82f6' : '#6b7280',
+                  }}
+                />
+              </Tooltip>
+              <Tooltip title="小地图">
+                <Button
+                  startIcon={<CenterFocusIcon />}
+                  onClick={() => setLayoutConfig(prev => ({ ...prev, showMiniMap: !prev.showMiniMap }))}
+                  sx={{ 
+                    minWidth: 'auto', 
+                    px: 1.5,
+                    color: layoutConfig.showMiniMap ? '#3b82f6' : '#6b7280',
+                  }}
+                />
+              </Tooltip>
+            </ButtonGroup>
+
+            {/* 工具操作组 */}
+            <ButtonGroup size="small" variant="outlined">
+              <Tooltip title="自动布局">
+                <Button
+                  startIcon={<AutoIcon />}
+                  sx={{ minWidth: 'auto', px: 1.5 }}
+                />
+              </Tooltip>
+              <Tooltip title="分享工作流">
+                <Button
+                  startIcon={<ShareIcon />}
+                  sx={{ minWidth: 'auto', px: 1.5 }}
+                />
+              </Tooltip>
+            </ButtonGroup>
+
+            {/* 设置按钮 */}
+            <Tooltip title="设置">
+              <IconButton sx={{ ml: 1 }}>
+                <SettingsIcon />
+              </IconButton>
+            </Tooltip>
+          </Box>
+        </Toolbar>
+      </AppBar>
 
       {/* 主体区域 */}
       <Box sx={{ flex: 1, display: 'flex' }}>
         {/* 左侧节点库 */}
         <DifyNodeLibrary
-          isCollapsed={leftPanelCollapsed}
-          onToggleCollapse={() => setLeftPanelCollapsed(!leftPanelCollapsed)}
+          isCollapsed={layoutConfig.leftPanelCollapsed}
+          onToggleCollapse={() => setLayoutConfig(prev => ({ ...prev, leftPanelCollapsed: !prev.leftPanelCollapsed }))}
           onDragStart={onDragStart}
         />
 
@@ -1406,25 +1574,38 @@ const DifyStandardWorkflowEditor: React.FC = () => {
                 strokeDasharray: '5,5',
               }}
             >
-              <Background color="#e2e8f0" gap={20} size={1} />
+              {layoutConfig.showGrid && (
+                <Background 
+                  color="#e2e8f0" 
+                  gap={24} 
+                  size={1}
+                  style={{ opacity: 0.5 }}
+                />
+              )}
+              
               <Controls 
                 style={{
                   background: '#ffffff',
                   border: '1px solid #e2e8f0',
-                  borderRadius: '8px',
+                  borderRadius: '12px',
+                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
                 }}
               />
-              <MiniMap 
-                style={{
-                  background: '#ffffff',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '8px',
-                }}
-                nodeColor={(node) => {
-                  const nodeType = Object.values(DIFY_NODE_TYPES).find(type => type.type === node.data.type);
-                  return nodeType?.color || '#94a3b8';
-                }}
-              />
+              
+              {layoutConfig.showMiniMap && (
+                <MiniMap 
+                  style={{
+                    background: '#ffffff',
+                    border: '1px solid #e2e8f0',
+                    borderRadius: '12px',
+                    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+                  }}
+                  nodeColor={(node) => {
+                    const nodeType = Object.values(DIFY_NODE_TYPES).find(type => type.type === node.data.type);
+                    return nodeType?.color || '#94a3b8';
+                  }}
+                />
+              )}
             </ReactFlow>
           </ReactFlowProvider>
         </Box>
