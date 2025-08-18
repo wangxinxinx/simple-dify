@@ -1090,56 +1090,6 @@ const DifyStandardWorkflowEditor: React.FC = () => {
     }, 300);
   }, []);
 
-  // 键盘快捷键处理
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      // Ctrl/Cmd + S: 保存
-      if ((event.ctrlKey || event.metaKey) && event.key === 's') {
-        event.preventDefault();
-        console.log('保存工作流');
-      }
-      
-      // Space: 运行/停止
-      if (event.code === 'Space' && !event.target || (event.target as HTMLElement).tagName !== 'INPUT') {
-        event.preventDefault();
-        simulateWorkflowExecution();
-      }
-      
-      // Delete: 删除选中节点
-      if (event.key === 'Delete' && selectedNode) {
-        setNodes(nodes => nodes.filter(node => node.id !== selectedNode.id));
-        setEdges(edges => edges.filter(edge => 
-          edge.source !== selectedNode.id && edge.target !== selectedNode.id
-        ));
-        setSelectedNode(null);
-        setConfigPanelOpen(false);
-      }
-      
-      // Escape: 取消选择/关闭面板
-      if (event.key === 'Escape') {
-        setSelectedNode(null);
-        setConfigPanelOpen(false);
-      }
-      
-      // Ctrl/Cmd + D: 复制节点
-      if ((event.ctrlKey || event.metaKey) && event.key === 'd' && selectedNode) {
-        event.preventDefault();
-        const newNode = {
-          ...selectedNode,
-          id: `${selectedNode.data.type}-${Date.now()}`,
-          position: {
-            x: selectedNode.position.x + 50,
-            y: selectedNode.position.y + 50,
-          },
-        };
-        setNodes(nodes => [...nodes, newNode]);
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [selectedNode, simulateWorkflowExecution, setNodes, setEdges]);
-
   // 模拟工作流执行
   const simulateWorkflowExecution = useCallback(async () => {
     if (isRunning) {
@@ -1233,6 +1183,56 @@ const DifyStandardWorkflowEditor: React.FC = () => {
     setIsRunning(false);
     setExecutionStep(0);
   }, [isRunning, setNodes, setEdges]);
+
+  // 键盘快捷键处理
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      // Ctrl/Cmd + S: 保存
+      if ((event.ctrlKey || event.metaKey) && event.key === 's') {
+        event.preventDefault();
+        console.log('保存工作流');
+      }
+      
+      // Space: 运行/停止
+      if (event.code === 'Space' && (!event.target || (event.target as HTMLElement).tagName !== 'INPUT')) {
+        event.preventDefault();
+        simulateWorkflowExecution();
+      }
+      
+      // Delete: 删除选中节点
+      if (event.key === 'Delete' && selectedNode) {
+        setNodes(nodes => nodes.filter(node => node.id !== selectedNode.id));
+        setEdges(edges => edges.filter(edge => 
+          edge.source !== selectedNode.id && edge.target !== selectedNode.id
+        ));
+        setSelectedNode(null);
+        setConfigPanelOpen(false);
+      }
+      
+      // Escape: 取消选择/关闭面板
+      if (event.key === 'Escape') {
+        setSelectedNode(null);
+        setConfigPanelOpen(false);
+      }
+      
+      // Ctrl/Cmd + D: 复制节点
+      if ((event.ctrlKey || event.metaKey) && event.key === 'd' && selectedNode) {
+        event.preventDefault();
+        const newNode = {
+          ...selectedNode,
+          id: `${selectedNode.data.type}-${Date.now()}`,
+          position: {
+            x: selectedNode.position.x + 50,
+            y: selectedNode.position.y + 50,
+          },
+        };
+        setNodes(nodes => [...nodes, newNode]);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [selectedNode, simulateWorkflowExecution, setNodes, setEdges]);
 
   // 初始化示例工作流
   useEffect(() => {
