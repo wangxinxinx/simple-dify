@@ -685,15 +685,15 @@ const DifyStandardEdge = ({
         </style>
         <marker
           id={`arrowhead-${id}`}
-          markerWidth="12"
-          markerHeight="8"
-          refX="10"
-          refY="4"
+          markerWidth="8"
+          markerHeight="6"
+          refX="7"
+          refY="3"
           orient="auto"
           markerUnits="strokeWidth"
         >
           <path
-            d="M0,0 L0,8 L12,4 z"
+            d="M0,0 L0,6 L8,3 z"
             fill={getEdgeColor()}
             style={{ 
               transition: 'fill 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
@@ -1279,8 +1279,17 @@ const DifyStandardWorkflowEditor: React.FC = () => {
       
       // Escape: 取消选择/关闭面板
       if (event.key === 'Escape') {
-        setSelectedNode(null);
-        setConfigPanelOpen(false);
+        if (configPanelOpen) {
+          setConfigPanelOpen(false);
+          setSelectedNode(null);
+          event.preventDefault();
+        }
+      }
+      
+      // Enter: 打开选中节点的配置
+      if (event.key === 'Enter' && selectedNode && !configPanelOpen) {
+        setConfigPanelOpen(true);
+        event.preventDefault();
       }
       
       // Ctrl/Cmd + D: 复制节点
@@ -1300,7 +1309,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [selectedNode, simulateWorkflowExecution, setNodes, setEdges]);
+  }, [selectedNode, configPanelOpen, simulateWorkflowExecution, setNodes, setEdges]);
 
   // 初始化示例工作流
   useEffect(() => {
@@ -1562,6 +1571,10 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               onDragOver={onDragOver}
               onNodeClick={onNodeClick}
               onNodeDoubleClick={onNodeDoubleClick}
+              onPaneClick={() => {
+                setSelectedNode(null);
+                setConfigPanelOpen(false);
+              }}
               onConnectStart={() => setIsConnecting(true)}
               onConnectEnd={() => setIsConnecting(false)}
               nodeTypes={nodeTypes}
@@ -1613,15 +1626,17 @@ const DifyStandardWorkflowEditor: React.FC = () => {
         {/* 右侧配置面板 */}
         <Drawer
           anchor="right"
-          open={configPanelOpen}
-          onClose={() => setConfigPanelOpen(false)}
-          variant="persistent"
+          open={configPanelOpen && selectedNode !== null}
+          onClose={() => {
+            setConfigPanelOpen(false);
+            setSelectedNode(null);
+          }}
+          variant="temporary"
           sx={{
             '& .MuiDrawer-paper': {
               width: 400,
-              position: 'relative',
-              border: 'none',
               borderLeft: '1px solid #e2e8f0',
+              boxShadow: '-4px 0 12px rgba(0, 0, 0, 0.1)',
             },
           }}
         >
@@ -1630,7 +1645,18 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               <Typography variant="h6" sx={{ fontWeight: 600 }}>
                 节点配置
               </Typography>
-              <IconButton onClick={() => setConfigPanelOpen(false)}>
+              <IconButton 
+                onClick={() => {
+                  setConfigPanelOpen(false);
+                  setSelectedNode(null);
+                }}
+                sx={{
+                  backgroundColor: 'rgba(0, 0, 0, 0.04)',
+                  '&:hover': {
+                    backgroundColor: 'rgba(0, 0, 0, 0.08)',
+                  }
+                }}
+              >
                 <CloseIcon />
               </IconButton>
             </Box>
