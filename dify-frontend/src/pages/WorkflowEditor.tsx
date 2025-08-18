@@ -50,6 +50,7 @@ import ReactFlow, {
   Connection,
   ConnectionMode,
   Panel,
+  MarkerType,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 

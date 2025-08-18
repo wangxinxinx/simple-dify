@@ -31,6 +31,7 @@ import {
   Add as AddWorkflowIcon,
   Launch as LaunchIcon,
 } from '@mui/icons-material';
+import { useNavigate } from 'react-router-dom';
 
 interface Agent {
   id: string;
@@ -76,6 +77,7 @@ function TabPanel(props: TabPanelProps) {
 }
 
 const AgentDevelopment: React.FC = () => {
+  const navigate = useNavigate();
   const [agents, setAgents] = useState<Agent[]>([
     {
       id: '1',
