@@ -12,11 +12,13 @@ export default defineConfig({
   },
   server: {
     port: 3000,
-    open: true,
+    open: false, // 避免在无图形界面环境中的错误
+    host: true,
   },
   build: {
     outDir: 'dist',
     sourcemap: false,
+    target: 'esnext',
     rollupOptions: {
       output: {
         manualChunks: {
@@ -29,5 +31,8 @@ export default defineConfig({
   },
   optimizeDeps: {
     include: ['react', 'react-dom', '@mui/material', '@mui/icons-material', 'reactflow'],
+  },
+  esbuild: {
+    target: 'esnext',
   },
 })
