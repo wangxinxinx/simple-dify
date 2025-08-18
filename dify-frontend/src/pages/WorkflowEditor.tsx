@@ -418,8 +418,8 @@ const WorkflowEditor: React.FC = () => {
 
       {/* 节点配置对话框 */}
       <Dialog
-        open={configOpen}
-        onClose={() => setConfigOpen(false)}
+        open={configPanelOpen}
+        onClose={() => setConfigPanelOpen(false)}
         maxWidth="md"
         fullWidth
       >
@@ -430,7 +430,7 @@ const WorkflowEditor: React.FC = () => {
           {renderNodeConfig()}
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setConfigOpen(false)}>取消</Button>
+          <Button onClick={() => setConfigPanelOpen(false)}>取消</Button>
           <Button 
             onClick={() => updateNodeConfig({})} 
             variant="contained"
