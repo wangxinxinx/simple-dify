@@ -1,6 +1,6 @@
-# Dify Frontend Clone
+# Jiuwen Frontend
 
-一个简化版的 Dify 前端应用，支持智能体开发和工作流低代码编排。
+一个现代化的 Jiuwen AI 应用开发平台前端，支持智能体开发和工作流低代码编排。
 
 ## 功能特性
 

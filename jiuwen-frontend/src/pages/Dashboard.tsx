@@ -61,7 +61,7 @@ const Dashboard: React.FC = () => {
       }}>
         <Box sx={{ position: 'relative', zIndex: 1 }}>
           <Typography variant="h4" sx={{ fontWeight: 'bold', mb: 1 }}>
-            欢迎回到 Dify
+            欢迎回到 Jiuwen
           </Typography>
           <Typography variant="h6" sx={{ opacity: 0.9 }}>
             AI 应用开发平台 - 让智能体和工作流为您工作

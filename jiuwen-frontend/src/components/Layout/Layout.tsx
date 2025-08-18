@@ -68,10 +68,10 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             fontSize: 18,
             fontWeight: 'bold',
           }}>
-            D
+            J
           </Box>
           <Typography variant="h6" noWrap component="div" sx={{ fontWeight: 'bold' }}>
-            Dify Platform
+            Jiuwen Platform
           </Typography>
         </Box>
       </Toolbar>

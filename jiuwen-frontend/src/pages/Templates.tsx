@@ -76,7 +76,7 @@ const Templates: React.FC = () => {
       description: '专业的客户服务智能体，能够处理常见问题、投诉处理和用户咨询',
       category: '客户服务',
       type: 'agent',
-      author: 'Dify Team',
+      author: 'Jiuwen Team',
       downloads: 1250,
       rating: 4.8,
       tags: ['客服', '对话', '问答'],
