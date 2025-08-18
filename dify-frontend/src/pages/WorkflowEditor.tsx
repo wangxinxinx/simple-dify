@@ -53,6 +53,7 @@ import ReactFlow, {
   MarkerType,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
+import NodeConfigPanel from '../components/Workflow/NodeConfigPanel';
 
 const nodeTypes = [
   { type: 'input', label: '输入节点', icon: <InputIcon />, color: '#4caf50' },
@@ -85,7 +86,7 @@ const WorkflowEditor: React.FC = () => {
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const [drawerOpen, setDrawerOpen] = useState(true);
   const [selectedNode, setSelectedNode] = useState<Node | null>(null);
-  const [configOpen, setConfigOpen] = useState(false);
+  const [configPanelOpen, setConfigPanelOpen] = useState(false);
   const [workflowName, setWorkflowName] = useState('新工作流');
 
   // 监听创建事件
@@ -127,7 +128,7 @@ const WorkflowEditor: React.FC = () => {
 
   const onNodeClick = useCallback((event: React.MouseEvent, node: Node) => {
     setSelectedNode(node);
-    setConfigOpen(true);
+    setConfigPanelOpen(true);
   }, []);
 
   const updateNodeConfig = (config: any) => {
@@ -140,7 +141,6 @@ const WorkflowEditor: React.FC = () => {
         )
       );
     }
-    setConfigOpen(false);
   };
 
   const saveWorkflow = () => {

@@ -35,6 +35,7 @@ import {
   AccountTree as WorkflowIcon,
   Settings as ConfigIcon,
   Psychology as PromptIcon,
+  Add as AddWorkflowIcon,
 } from '@mui/icons-material';
 import AgentChatTest from '../Chat/AgentChatTest';
 
@@ -428,10 +429,22 @@ const AgentConfigEditor: React.FC<AgentConfigEditorProps> = ({
                 </Typography>
               </AccordionSummary>
               <AccordionDetails>
-                <Box sx={{ mb: 2 }}>
+                <Box sx={{ mb: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <Typography variant="body2" color="text.secondary">
                     绑定工作流后，智能体可以调用这些工作流执行复杂任务
                   </Typography>
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    startIcon={<AddWorkflowIcon />}
+                    onClick={() => {
+                      // 跳转到工作流编辑器创建新工作流
+                      const agentName = formData.name || '新智能体';
+                      window.open(`/workflows?createNew=true&agentName=${encodeURIComponent(agentName)}&returnTo=agent`, '_blank');
+                    }}
+                  >
+                    创建工作流
+                  </Button>
                 </Box>
                 {workflows.map((workflow) => {
                   const isSelected = formData.boundWorkflows?.includes(workflow.id) || false;
