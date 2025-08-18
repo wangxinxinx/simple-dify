@@ -28,6 +28,8 @@ import {
   PlayArrow as PlayIcon,
   Stop as StopIcon,
   AccountTree,
+  Add as AddWorkflowIcon,
+  Launch as LaunchIcon,
 } from '@mui/icons-material';
 
 interface Agent {
@@ -391,9 +393,31 @@ const AgentDevelopment: React.FC = () => {
               <Typography variant="h6" gutterBottom>
                 绑定工作流
               </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                选择要绑定到此智能体的工作流，智能体可以调用这些工作流来执行复杂任务
-              </Typography>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Typography variant="body2" color="text.secondary">
+                  选择要绑定到此智能体的工作流，智能体可以调用这些工作流来执行复杂任务
+                </Typography>
+                <Button
+                  variant="outlined"
+                  startIcon={<AddWorkflowIcon />}
+                  size="small"
+                  onClick={() => {
+                    // 跳转到工作流编辑器并传递agent信息
+                    const agentName = formData.name || editingAgent?.name || '新智能体';
+                    navigate('/workflows', { 
+                      state: { 
+                        createNew: true, 
+                        agentId: editingAgent?.id,
+                        agentName: agentName,
+                        autoBindToAgent: true
+                      } 
+                    });
+                  }}
+                  sx={{ whiteSpace: 'nowrap' }}
+                >
+                  新建工作流
+                </Button>
+              </Box>
               <Grid container spacing={2}>
                 {workflows.map((workflow) => {
                   const isSelected = formData.boundWorkflows?.includes(workflow.id) || false;
