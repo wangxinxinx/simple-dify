@@ -34,6 +34,7 @@ import {
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import AgentChatTest from '../components/Chat/AgentChatTest';
+import AgentConfigEditor from '../components/Agent/AgentConfigEditor';
 
 interface Agent {
   id: string;
@@ -341,8 +342,26 @@ const AgentDevelopment: React.FC = () => {
         </Box>
       </Box>
 
-      {/* 创建/编辑智能体对话框 */}
-      <Dialog open={open} onClose={() => setOpen(false)} maxWidth="md" fullWidth>
+      {/* 创建/编辑智能体配置编辑器 */}
+      <AgentConfigEditor
+        agent={editingAgent}
+        workflows={workflows}
+        isOpen={open}
+        onSave={(savedAgent) => {
+          if (editingAgent) {
+            setAgents(agents.map(agent => 
+              agent.id === editingAgent.id ? savedAgent : agent
+            ));
+          } else {
+            setAgents([...agents, savedAgent]);
+          }
+          setOpen(false);
+        }}
+        onCancel={() => setOpen(false)}
+      />
+
+      {/* 原来的对话框保留作为备用 */}
+      <Dialog open={false} onClose={() => setOpen(false)} maxWidth="md" fullWidth>
         <DialogTitle>
           {editingAgent ? '编辑智能体' : '创建智能体'}
         </DialogTitle>
