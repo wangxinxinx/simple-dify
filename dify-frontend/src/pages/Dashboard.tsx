@@ -40,25 +40,93 @@ const Dashboard: React.FC = () => {
 
   return (
     <Box>
-      <Typography variant="h4" gutterBottom sx={{ fontWeight: 'bold', color: '#1976d2' }}>
-        仪表板
-      </Typography>
+      {/* 页面头部 */}
+      <Box sx={{ 
+        mb: 4,
+        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+        borderRadius: 3,
+        p: 4,
+        color: 'white',
+        position: 'relative',
+        overflow: 'hidden',
+        '&::before': {
+          content: '""',
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'url("data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.1"%3E%3Cpath d="m36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")',
+        },
+      }}>
+        <Box sx={{ position: 'relative', zIndex: 1 }}>
+          <Typography variant="h4" sx={{ fontWeight: 'bold', mb: 1 }}>
+            欢迎回到 Dify
+          </Typography>
+          <Typography variant="h6" sx={{ opacity: 0.9 }}>
+            AI 应用开发平台 - 让智能体和工作流为您工作
+          </Typography>
+        </Box>
+      </Box>
       
       {/* 统计卡片 */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
         {stats.map((stat, index) => (
           <Grid item xs={12} sm={6} md={4} key={index}>
-            <Card sx={{ height: '100%', display: 'flex', alignItems: 'center', p: 2 }}>
-              <Box sx={{ color: stat.color, mr: 2, fontSize: 40 }}>
-                {stat.icon}
-              </Box>
-              <CardContent sx={{ p: 0 }}>
-                <Typography variant="h4" sx={{ fontWeight: 'bold', color: stat.color }}>
-                  {stat.count}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {stat.title}
-                </Typography>
+            <Card sx={{ 
+              height: '100%', 
+              background: `linear-gradient(135deg, ${stat.color}15 0%, ${stat.color}05 100%)`,
+              border: `1px solid ${stat.color}20`,
+              position: 'relative',
+              overflow: 'hidden',
+            }}>
+              <Box sx={{
+                position: 'absolute',
+                top: -20,
+                right: -20,
+                width: 80,
+                height: 80,
+                borderRadius: '50%',
+                background: `${stat.color}10`,
+              }} />
+              <CardContent sx={{ p: 3, position: 'relative', zIndex: 1 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+                  <Box sx={{ 
+                    color: stat.color, 
+                    fontSize: 40,
+                    mr: 2,
+                    p: 1,
+                    borderRadius: 2,
+                    backgroundColor: `${stat.color}15`,
+                  }}>
+                    {stat.icon}
+                  </Box>
+                  <Box>
+                    <Typography variant="h4" sx={{ fontWeight: 'bold', color: stat.color, mb: 0.5 }}>
+                      {stat.count.toLocaleString()}
+                    </Typography>
+                    <Typography variant="body1" sx={{ fontWeight: 600, color: 'text.primary' }}>
+                      {stat.title}
+                    </Typography>
+                  </Box>
+                </Box>
+                <Box sx={{ 
+                  height: 4,
+                  borderRadius: 2,
+                  backgroundColor: `${stat.color}20`,
+                  position: 'relative',
+                  overflow: 'hidden',
+                }}>
+                  <Box sx={{
+                    position: 'absolute',
+                    left: 0,
+                    top: 0,
+                    height: '100%',
+                    width: '70%',
+                    backgroundColor: stat.color,
+                    borderRadius: 2,
+                  }} />
+                </Box>
               </CardContent>
             </Card>
           </Grid>

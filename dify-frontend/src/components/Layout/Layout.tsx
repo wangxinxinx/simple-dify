@@ -22,6 +22,7 @@ import {
   Settings as SettingsIcon,
 } from '@mui/icons-material';
 import { useNavigate, useLocation } from 'react-router-dom';
+import CreateButton from '../Create/CreateButton';
 
 const drawerWidth = 240;
 
@@ -50,33 +51,65 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
   const drawer = (
     <div>
-      <Toolbar>
-        <Typography variant="h6" noWrap component="div" sx={{ color: theme.palette.primary.main, fontWeight: 'bold' }}>
-          Dify Clone
-        </Typography>
+      <Toolbar sx={{ 
+        background: 'linear-gradient(135deg, #2196F3 0%, #21CBF3 100%)',
+        color: 'white',
+        mb: 1,
+      }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box sx={{
+            width: 32,
+            height: 32,
+            borderRadius: 2,
+            backgroundColor: 'rgba(255, 255, 255, 0.2)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: 18,
+            fontWeight: 'bold',
+          }}>
+            D
+          </Box>
+          <Typography variant="h6" noWrap component="div" sx={{ fontWeight: 'bold' }}>
+            Dify Platform
+          </Typography>
+        </Box>
       </Toolbar>
-      <List>
-        {menuItems.map((item) => (
-          <ListItem
-            button
-            key={item.text}
-            onClick={() => navigate(item.path)}
-            sx={{
-              backgroundColor: location.pathname === item.path ? theme.palette.action.selected : 'transparent',
-              '&:hover': {
-                backgroundColor: theme.palette.action.hover,
-              },
-            }}
-          >
-            <ListItemIcon sx={{ color: location.pathname === item.path ? theme.palette.primary.main : 'inherit' }}>
-              {item.icon}
-            </ListItemIcon>
-            <ListItemText 
-              primary={item.text} 
-              sx={{ color: location.pathname === item.path ? theme.palette.primary.main : 'inherit' }}
-            />
-          </ListItem>
-        ))}
+      <List sx={{ px: 1 }}>
+        {menuItems.map((item) => {
+          const isActive = location.pathname === item.path;
+          return (
+            <ListItem
+              button
+              key={item.text}
+              onClick={() => navigate(item.path)}
+              sx={{
+                borderRadius: 2,
+                mb: 0.5,
+                backgroundColor: isActive ? theme.palette.primary.main : 'transparent',
+                color: isActive ? 'white' : 'inherit',
+                '&:hover': {
+                  backgroundColor: isActive ? theme.palette.primary.dark : theme.palette.action.hover,
+                },
+                transition: 'all 0.2s ease-in-out',
+              }}
+            >
+              <ListItemIcon sx={{ 
+                color: isActive ? 'white' : theme.palette.text.secondary,
+                minWidth: 40,
+              }}>
+                {item.icon}
+              </ListItemIcon>
+              <ListItemText 
+                primary={item.text}
+                primaryTypographyProps={{
+                  fontWeight: isActive ? 600 : 500,
+                  fontSize: '0.9rem',
+                }}
+              />
+            </ListItem>
+          );
+        })}
       </List>
     </div>
   );
@@ -88,11 +121,15 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         sx={{
           width: { sm: `calc(100% - ${drawerWidth}px)` },
           ml: { sm: `${drawerWidth}px` },
+          backgroundColor: 'rgba(255, 255, 255, 0.8)',
+          backdropFilter: 'blur(10px)',
+          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
+          borderBottom: '1px solid rgba(0, 0, 0, 0.05)',
         }}
       >
         <Toolbar>
           <IconButton
-            color="inherit"
+            color="primary"
             aria-label="open drawer"
             edge="start"
             onClick={handleDrawerToggle}
@@ -100,9 +137,29 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           >
             <MenuIcon />
           </IconButton>
-          <Typography variant="h6" noWrap component="div">
+          <Typography variant="h6" noWrap component="div" sx={{ 
+            color: 'text.primary',
+            fontWeight: 600,
+            flexGrow: 1,
+          }}>
             AI 应用开发平台
           </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Box sx={{
+              width: 32,
+              height: 32,
+              borderRadius: '50%',
+              backgroundColor: theme.palette.primary.main,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'white',
+              fontSize: 14,
+              fontWeight: 'bold',
+            }}>
+              U
+            </Box>
+          </Box>
         </Toolbar>
       </AppBar>
       <Box
@@ -146,6 +203,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         }}
       >
         {children}
+        <CreateButton />
       </Box>
     </Box>
   );

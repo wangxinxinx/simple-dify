@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Typography,
   Grid,
@@ -27,7 +27,7 @@ import {
   Delete as DeleteIcon,
   PlayArrow as PlayIcon,
   Stop as StopIcon,
-
+  AccountTree,
 } from '@mui/icons-material';
 
 interface Agent {
@@ -40,6 +40,15 @@ interface Agent {
   temperature: number;
   maxTokens: number;
   systemPrompt: string;
+  boundWorkflows: string[];
+}
+
+interface Workflow {
+  id: string;
+  name: string;
+  description: string;
+  nodeCount: number;
+  status: 'active' | 'draft';
 }
 
 interface TabPanelProps {
@@ -76,6 +85,7 @@ const AgentDevelopment: React.FC = () => {
       temperature: 0.7,
       maxTokens: 2048,
       systemPrompt: '你是一个专业的客服助手，请友善地回答用户的问题。',
+      boundWorkflows: ['workflow-1'],
     },
     {
       id: '2',
@@ -87,7 +97,15 @@ const AgentDevelopment: React.FC = () => {
       temperature: 0.3,
       maxTokens: 4096,
       systemPrompt: '你是一个文档分析专家，请仔细分析用户提供的文档内容。',
+      boundWorkflows: ['workflow-2', 'workflow-3'],
     },
+  ]);
+
+  const [workflows] = useState<Workflow[]>([
+    { id: 'workflow-1', name: '客服处理流程', description: '自动化客服问题处理', nodeCount: 6, status: 'active' },
+    { id: 'workflow-2', name: '文档分析流程', description: '文档内容分析和总结', nodeCount: 8, status: 'active' },
+    { id: 'workflow-3', name: '数据处理管道', description: '数据清洗和转换', nodeCount: 12, status: 'draft' },
+    { id: 'workflow-4', name: '邮件自动化', description: '邮件发送和跟踪', nodeCount: 5, status: 'active' },
   ]);
 
   const [open, setOpen] = useState(false);
@@ -101,7 +119,22 @@ const AgentDevelopment: React.FC = () => {
     temperature: 0.7,
     maxTokens: 2048,
     systemPrompt: '',
+    boundWorkflows: [],
   });
+
+  // 监听创建事件
+  useEffect(() => {
+    const handleCreateEvent = (event: CustomEvent) => {
+      if (event.detail.type === 'agent') {
+        handleCreateAgent();
+      }
+    };
+
+    window.addEventListener('openCreateDialog', handleCreateEvent as EventListener);
+    return () => {
+      window.removeEventListener('openCreateDialog', handleCreateEvent as EventListener);
+    };
+  }, []);
 
   const handleCreateAgent = () => {
     setEditingAgent(null);
@@ -113,6 +146,7 @@ const AgentDevelopment: React.FC = () => {
       temperature: 0.7,
       maxTokens: 2048,
       systemPrompt: '',
+      boundWorkflows: [],
     });
     setOpen(true);
   };
@@ -210,9 +244,28 @@ const AgentDevelopment: React.FC = () => {
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
                   模型: {agent.model}
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
                   温度: {agent.temperature} | 最大令牌: {agent.maxTokens}
                 </Typography>
+                {agent.boundWorkflows && agent.boundWorkflows.length > 0 && (
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                    <Typography variant="caption" color="text.secondary" sx={{ mr: 1, alignSelf: 'center' }}>
+                      绑定工作流:
+                    </Typography>
+                    {agent.boundWorkflows.map(workflowId => {
+                      const workflow = workflows.find(w => w.id === workflowId);
+                      return workflow ? (
+                        <Chip
+                          key={workflowId}
+                          label={workflow.name}
+                          size="small"
+                          variant="outlined"
+                          sx={{ fontSize: '0.7rem', height: 20 }}
+                        />
+                      ) : null;
+                    })}
+                  </Box>
+                )}
               </CardContent>
               <Box sx={{ p: 2, pt: 0, display: 'flex', gap: 1 }}>
                 <IconButton
@@ -252,6 +305,7 @@ const AgentDevelopment: React.FC = () => {
             <Tabs value={tabValue} onChange={(_, newValue) => setTabValue(newValue)}>
               <Tab label="基本信息" />
               <Tab label="模型配置" />
+              <Tab label="工作流绑定" />
               <Tab label="系统提示" />
             </Tabs>
             
@@ -334,6 +388,81 @@ const AgentDevelopment: React.FC = () => {
             </TabPanel>
             
             <TabPanel value={tabValue} index={2}>
+              <Typography variant="h6" gutterBottom>
+                绑定工作流
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                选择要绑定到此智能体的工作流，智能体可以调用这些工作流来执行复杂任务
+              </Typography>
+              <Grid container spacing={2}>
+                {workflows.map((workflow) => {
+                  const isSelected = formData.boundWorkflows?.includes(workflow.id) || false;
+                  return (
+                    <Grid item xs={12} key={workflow.id}>
+                      <Card
+                        sx={{
+                          cursor: 'pointer',
+                          border: isSelected ? '2px solid #2196f3' : '2px solid transparent',
+                          backgroundColor: isSelected ? '#e3f2fd' : 'transparent',
+                          '&:hover': {
+                            backgroundColor: isSelected ? '#e3f2fd' : '#f5f5f5',
+                          },
+                        }}
+                        onClick={() => {
+                          const currentWorkflows = formData.boundWorkflows || [];
+                          const newWorkflows = isSelected
+                            ? currentWorkflows.filter(id => id !== workflow.id)
+                            : [...currentWorkflows, workflow.id];
+                          setFormData({...formData, boundWorkflows: newWorkflows});
+                        }}
+                      >
+                        <CardContent sx={{ py: 2 }}>
+                          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                              <Box
+                                sx={{
+                                  width: 40,
+                                  height: 40,
+                                  borderRadius: '50%',
+                                  backgroundColor: workflow.status === 'active' ? '#4caf50' : '#ff9800',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  color: 'white',
+                                }}
+                              >
+                                <AccountTree />
+                              </Box>
+                              <Box>
+                                <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
+                                  {workflow.name}
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary">
+                                  {workflow.description}
+                                </Typography>
+                              </Box>
+                            </Box>
+                            <Box sx={{ textAlign: 'right' }}>
+                              <Chip
+                                label={workflow.status === 'active' ? '活跃' : '草稿'}
+                                color={workflow.status === 'active' ? 'success' : 'warning'}
+                                size="small"
+                                sx={{ mb: 0.5 }}
+                              />
+                              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                {workflow.nodeCount} 个节点
+                              </Typography>
+                            </Box>
+                          </Box>
+                        </CardContent>
+                      </Card>
+                    </Grid>
+                  );
+                })}
+              </Grid>
+            </TabPanel>
+            
+            <TabPanel value={tabValue} index={3}>
               <TextField
                 fullWidth
                 multiline

@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import {
   Typography,
   Box,
@@ -86,6 +86,23 @@ const WorkflowEditor: React.FC = () => {
   const [selectedNode, setSelectedNode] = useState<Node | null>(null);
   const [configOpen, setConfigOpen] = useState(false);
   const [workflowName, setWorkflowName] = useState('新工作流');
+
+  // 监听创建事件
+  useEffect(() => {
+    const handleCreateEvent = (event: CustomEvent) => {
+      if (event.detail.type === 'workflow') {
+        // 重置工作流为新状态
+        setNodes(initialNodes);
+        setEdges(initialEdges);
+        setWorkflowName('新工作流');
+      }
+    };
+
+    window.addEventListener('openCreateDialog', handleCreateEvent as EventListener);
+    return () => {
+      window.removeEventListener('openCreateDialog', handleCreateEvent as EventListener);
+    };
+  }, [setNodes, setEdges]);
 
   const onConnect = useCallback(
     (params: Connection) => setEdges((eds) => addEdge(params, eds)),
