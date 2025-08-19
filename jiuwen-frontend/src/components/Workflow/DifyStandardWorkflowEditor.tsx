@@ -257,18 +257,27 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
         })
       }}
     >
-      {/* 输入 Handle - 简化版，确保拖拽连线正常 */}
+      {/* 输入 Handle */}
       {nodeType.maxTargets > 0 && (
         <Handle
           type="target"
           position={Position.Left}
           style={{
-            left: -8,
-            width: 16,
-            height: 16,
+            left: -6,
+            width: 12,
+            height: 12,
             background: '#ffffff',
             border: `2px solid ${nodeType.color}`,
             borderRadius: '50%',
+            transition: 'all 0.2s ease-in-out',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'scale(1.2)';
+            e.currentTarget.style.boxShadow = `0 0 0 4px rgba(59, 130, 246, 0.2)`;
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'scale(1)';
+            e.currentTarget.style.boxShadow = 'none';
           }}
         />
       )}
@@ -389,36 +398,54 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
         </Box>
       )}
 
-      {/* 输出 Handle - 简化版，确保拖拽连线正常 */}
+      {/* 输出 Handle */}
       {nodeType.maxSources > 0 && (
         <>
           <Handle
             type="source"
             position={Position.Right}
             style={{
-              right: -8,
-              width: 16,
-              height: 16,
+              right: -6,
+              width: 12,
+              height: 12,
               background: '#ffffff',
               border: `2px solid ${nodeType.color}`,
               borderRadius: '50%',
+              transition: 'all 0.2s ease-in-out',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'scale(1.2)';
+              e.currentTarget.style.boxShadow = `0 0 0 4px rgba(59, 130, 246, 0.2)`;
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'scale(1)';
+              e.currentTarget.style.boxShadow = 'none';
             }}
           />
           
-          {/* 多输出节点的第二个 Handle */}
+          {/* 如果有多个输出（如 If/Else 节点） */}
           {nodeType.maxSources > 1 && (
             <Handle
               id="false"
               type="source"
               position={Position.Right}
               style={{
-                right: -8,
-                top: '70%',
-                width: 16,
-                height: 16,
+                right: -6,
+                top: '60%',
+                width: 12,
+                height: 12,
                 background: '#ffffff',
                 border: `2px solid ${nodeType.color}`,
                 borderRadius: '50%',
+                transition: 'all 0.2s ease-in-out',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'scale(1.2)';
+                e.currentTarget.style.boxShadow = `0 0 0 4px rgba(59, 130, 246, 0.2)`;
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'scale(1)';
+                e.currentTarget.style.boxShadow = 'none';
               }}
             />
           )}
