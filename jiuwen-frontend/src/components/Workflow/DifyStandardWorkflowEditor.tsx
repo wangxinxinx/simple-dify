@@ -257,13 +257,12 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
         })
       }}
     >
-      {/* 输入 Handle - 阻止点击事件冒泡 */}
+      {/* 输入 Handle - 只阻止点击事件，保留拖拽功能 */}
       {nodeType.maxTargets > 0 && (
         <Handle
           type="target"
           position={Position.Left}
           onClick={(e) => e.stopPropagation()}
-          onMouseDown={(e) => e.stopPropagation()}
           style={{
             left: -8,
             width: 16,
@@ -273,6 +272,7 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
             borderRadius: '50%',
             cursor: 'crosshair',
             zIndex: 10,
+            pointerEvents: 'all',
           }}
         />
       )}
@@ -393,14 +393,13 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
         </Box>
       )}
 
-      {/* 输出 Handle - 阻止点击事件冒泡 */}
+      {/* 输出 Handle - 只阻止点击事件，保留拖拽功能 */}
       {nodeType.maxSources > 0 && (
         <>
           <Handle
             type="source"
             position={Position.Right}
             onClick={(e) => e.stopPropagation()}
-            onMouseDown={(e) => e.stopPropagation()}
             style={{
               right: -8,
               width: 16,
@@ -410,6 +409,7 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
               borderRadius: '50%',
               cursor: 'crosshair',
               zIndex: 10,
+              pointerEvents: 'all',
             }}
           />
           
@@ -420,7 +420,6 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
               type="source"
               position={Position.Right}
               onClick={(e) => e.stopPropagation()}
-              onMouseDown={(e) => e.stopPropagation()}
               style={{
                 right: -8,
                 top: '70%',
@@ -431,6 +430,7 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
                 borderRadius: '50%',
                 cursor: 'crosshair',
                 zIndex: 10,
+                pointerEvents: 'all',
               }}
             />
           )}
@@ -984,6 +984,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [selectedNode, setSelectedNode] = useState<Node | null>(null);
+  const [selectedEdge, setSelectedEdge] = useState<Edge | null>(null);
   const [configPanelOpen, setConfigPanelOpen] = useState(false);
   const [leftPanelCollapsed, setLeftPanelCollapsed] = useState(false);
   const [workflowName, setWorkflowName] = useState('未命名工作流');
@@ -1123,7 +1124,16 @@ const DifyStandardWorkflowEditor: React.FC = () => {
   // 处理节点选择
   const onNodeClick = useCallback((event: React.MouseEvent, node: Node) => {
     setSelectedNode(node);
+    setSelectedEdge(null); // 清除边选择
     setConfigPanelOpen(true);
+  }, []);
+
+  // 处理边选择
+  const onEdgeClick = useCallback((event: React.MouseEvent, edge: Edge) => {
+    event.stopPropagation();
+    setSelectedEdge(edge);
+    setSelectedNode(null); // 清除节点选择
+    setConfigPanelOpen(false);
   }, []);
 
   // 处理节点双击编辑
@@ -1249,21 +1259,27 @@ const DifyStandardWorkflowEditor: React.FC = () => {
         simulateWorkflowExecution();
       }
       
-      // Delete: 删除选中节点
-      if (event.key === 'Delete' && selectedNode) {
-        setNodes(nodes => nodes.filter(node => node.id !== selectedNode.id));
-        setEdges(edges => edges.filter(edge => 
-          edge.source !== selectedNode.id && edge.target !== selectedNode.id
-        ));
-        setSelectedNode(null);
-        setConfigPanelOpen(false);
+      // Delete: 删除选中节点或连线
+      if (event.key === 'Delete') {
+        if (selectedNode) {
+          setNodes(nodes => nodes.filter(node => node.id !== selectedNode.id));
+          setEdges(edges => edges.filter(edge => 
+            edge.source !== selectedNode.id && edge.target !== selectedNode.id
+          ));
+          setSelectedNode(null);
+          setConfigPanelOpen(false);
+        } else if (selectedEdge) {
+          setEdges(edges => edges.filter(edge => edge.id !== selectedEdge.id));
+          setSelectedEdge(null);
+        }
       }
       
       // Escape: 取消选择/关闭面板
       if (event.key === 'Escape') {
-        if (configPanelOpen) {
+        if (configPanelOpen || selectedNode || selectedEdge) {
           setConfigPanelOpen(false);
           setSelectedNode(null);
+          setSelectedEdge(null);
           event.preventDefault();
         }
       }
@@ -1291,7 +1307,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [selectedNode, configPanelOpen, simulateWorkflowExecution, setNodes, setEdges]);
+  }, [selectedNode, selectedEdge, configPanelOpen, simulateWorkflowExecution, setNodes, setEdges]);
 
   // 初始化示例工作流
   useEffect(() => {
@@ -1558,8 +1574,10 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               onDragOver={onDragOver}
               onNodeClick={onNodeClick}
               onNodeDoubleClick={onNodeDoubleClick}
+              onEdgeClick={onEdgeClick}
               onPaneClick={() => {
                 setSelectedNode(null);
+                setSelectedEdge(null);
                 setConfigPanelOpen(false);
               }}
               onConnectStart={() => setIsConnecting(true)}
