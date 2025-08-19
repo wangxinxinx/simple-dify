@@ -1949,14 +1949,12 @@ const DifyStandardWorkflowEditor: React.FC = () => {
           onDragStart={onDragStart}
         />
 
-        {/* 中央画布 - 占满剩余空间 */}
+        {/* 中央画布 - 占满剩余空间，右侧面板覆盖 */}
         <Box sx={{ 
           flex: 1, 
           position: 'relative',
           height: '100%',
           overflow: 'hidden',
-          marginRight: configPanelOpen ? '320px' : '0',
-          transition: 'margin-right 0.3s ease-in-out',
         }}>
           <ReactFlowProvider>
             <AutoLayoutHandler onAutoLayout={autoLayout} />
@@ -2056,21 +2054,22 @@ const DifyStandardWorkflowEditor: React.FC = () => {
           <ZoomDisplay />
         </Box>
 
-        {/* 右侧配置面板 - 固定位置不遮挡画布 */}
+        {/* 右侧配置面板 - 覆盖模式 */}
         <Box
           sx={{
             position: 'fixed',
-            top: 64, // AppBar高度
+            top: 128, // Layout AppBar(64px) + 工作流工具栏(64px)
             right: 0,
             width: '320px',
-            height: 'calc(100vh - 64px)',
+            height: 'calc(100vh - 128px)', // 减去两个工具栏高度
             backgroundColor: '#ffffff',
             borderLeft: '1px solid #e2e8f0',
-            boxShadow: '-2px 0 8px rgba(0, 0, 0, 0.1)',
+            boxShadow: '-4px 0 16px rgba(0, 0, 0, 0.15)',
             transform: configPanelOpen ? 'translateX(0)' : 'translateX(100%)',
             transition: 'transform 0.3s ease-in-out',
             zIndex: 1200,
             overflow: 'auto',
+            backdropFilter: 'blur(4px)',
           }}
         >
           <Box sx={{ p: 3 }}>
