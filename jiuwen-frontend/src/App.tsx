@@ -9,6 +9,9 @@ import DifyStandardWorkflowEditor from './components/Workflow/DifyStandardWorkfl
 import Settings from './pages/Settings';
 import ChatTest from './pages/ChatTest';
 import Templates from './pages/Templates';
+import Login from './pages/Login';
+import ProtectedRoute from './components/Auth/ProtectedRoute';
+import { AuthProvider } from './contexts/AuthContext';
 import './App.css';
 
 const theme = createTheme({
@@ -120,18 +123,27 @@ function App() {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <Router>
-        <Layout>
+      <AuthProvider>
+        <Router>
           <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/agents" element={<AgentDevelopment />} />
-            <Route path="/workflows" element={<DifyStandardWorkflowEditor />} />
-            <Route path="/settings" element={<Settings />} />
-            <Route path="/chat" element={<ChatTest />} />
-            <Route path="/templates" element={<Templates />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/*" element={
+              <ProtectedRoute>
+                <Layout>
+                  <Routes>
+                    <Route path="/" element={<Dashboard />} />
+                    <Route path="/agents" element={<AgentDevelopment />} />
+                    <Route path="/workflows" element={<DifyStandardWorkflowEditor />} />
+                    <Route path="/settings" element={<Settings />} />
+                    <Route path="/chat" element={<ChatTest />} />
+                    <Route path="/templates" element={<Templates />} />
+                  </Routes>
+                </Layout>
+              </ProtectedRoute>
+            } />
           </Routes>
-        </Layout>
-      </Router>
+        </Router>
+      </AuthProvider>
     </ThemeProvider>
   );
 }

@@ -20,9 +20,12 @@ import {
   Chat as ChatIcon,
   LibraryBooks as TemplateIcon,
   Settings as SettingsIcon,
+  Logout as LogoutIcon,
+  Person as PersonIcon,
 } from '@mui/icons-material';
 import { useNavigate, useLocation } from 'react-router-dom';
 import CreateButton from '../Create/CreateButton';
+import { useAuth } from '../../contexts/AuthContext';
 
 const drawerWidth = 240;
 
@@ -35,6 +38,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const theme = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
+  const { user, logout } = useAuth();
 
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
@@ -149,6 +153,12 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             AI 应用开发平台
           </Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            {/* 用户信息显示 */}
+            <Typography variant="body2" sx={{ color: '#64748b', mr: 1 }}>
+              {user?.name || '用户'}
+            </Typography>
+            
+            {/* 用户头像 */}
             <Box sx={{
               width: 32,
               height: 32,
@@ -161,9 +171,28 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
               fontSize: 14,
               fontWeight: 'bold',
               boxShadow: '0 2px 4px rgba(30, 41, 59, 0.2)',
+              mr: 1,
             }}>
-              U
+              <PersonIcon sx={{ fontSize: 18 }} />
             </Box>
+            
+            {/* 登出按钮 */}
+            <IconButton
+              onClick={() => {
+                logout();
+                navigate('/login');
+              }}
+              sx={{
+                color: '#64748b',
+                '&:hover': {
+                  color: '#1e293b',
+                  backgroundColor: 'rgba(30, 41, 59, 0.08)',
+                },
+              }}
+              title="登出"
+            >
+              <LogoutIcon sx={{ fontSize: 20 }} />
+            </IconButton>
           </Box>
         </Toolbar>
       </AppBar>
