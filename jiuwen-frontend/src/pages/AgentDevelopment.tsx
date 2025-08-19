@@ -138,9 +138,9 @@ const AgentDevelopment: React.FC = () => {
       }
     };
 
-    window.addEventListener('openCreateDialog', handleCreateEvent as EventListener);
+    window.addEventListener('openCreateDialog', handleCreateEvent);
     return () => {
-      window.removeEventListener('openCreateDialog', handleCreateEvent as EventListener);
+      window.removeEventListener('openCreateDialog', handleCreateEvent);
     };
   }, []);
 

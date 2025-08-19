@@ -7,37 +7,15 @@ import {
   TextField,
   Paper,
   Drawer,
-  List,
-  ListItem,
-  ListItemText,
-  Divider,
   Chip,
-  Switch,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
   Tooltip,
-  Card,
-  CardContent,
   Collapse,
-  Avatar,
-  Tabs,
-  Tab,
   Breadcrumbs,
   Link,
   ButtonGroup,
-  Badge,
   AppBar,
   Toolbar,
-  useTheme,
   alpha,
-  Slider,
-  FormControlLabel,
-  Checkbox,
 } from '@mui/material';
 import {
   PlayArrow as StartIcon,
@@ -56,28 +34,20 @@ import {
   Settings as SettingsIcon,
   Close as CloseIcon,
   ExpandMore as ExpandMoreIcon,
-  Add as AddIcon,
   ChevronLeft as ChevronLeftIcon,
   ChevronRight as ChevronRightIcon,
   Search as SearchIcon,
   MoreVert as MoreVertIcon,
   Fullscreen as FullscreenIcon,
   FullscreenExit as FullscreenExitIcon,
-  ZoomIn as ZoomInIcon,
-  ZoomOut as ZoomOutIcon,
   CenterFocusStrong as CenterFocusIcon,
   GridOn as GridIcon,
   Download as DownloadIcon,
   Upload as UploadIcon,
   Share as ShareIcon,
   BugReport as DebugIcon,
-  Timeline as TimelineIcon,
   AccountTree as WorkflowIcon,
-  DataObject as VariableIcon,
-  History as HistoryIcon,
-  Tune as TuneIcon,
   AutoAwesome as AutoIcon,
-  Layers as LayersIcon,
 } from '@mui/icons-material';
 import ReactFlow, {
   Node,
@@ -487,11 +457,10 @@ const DifyStandardEdge = ({
   animated,
   style,
   data,
-  sourcePosition,
-  targetPosition,
+  sourcePosition: _sourcePosition,
+  targetPosition: _targetPosition,
 }: EdgeProps) => {
   const [isHovered, setIsHovered] = useState(false);
-  const [isConnecting, setIsConnecting] = useState(false);
   
   // 智能路径计算 - 根据节点位置优化连接线形状
   const calculatePath = () => {
@@ -768,7 +737,6 @@ const DifyNodeLibrary = ({
   onToggleCollapse: () => void;
   onDragStart: (event: React.DragEvent, nodeType: string) => void;
 }) => {
-  const [activeTab, setActiveTab] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
   const [expandedCategories, setExpandedCategories] = useState<string[]>(['basic', 'model', 'logic', 'transform']);
 
@@ -780,39 +748,11 @@ const DifyNodeLibrary = ({
     );
   };
 
-  // 标签页定义
-  const panelTabs = [
-    {
-      id: 'nodes',
-      label: '节点库',
-      icon: <LayersIcon />,
-      badge: Object.keys(DIFY_NODE_TYPES).length,
-    },
-    {
-      id: 'variables',
-      label: '变量',
-      icon: <VariableIcon />,
-      badge: 5,
-    },
-    {
-      id: 'history',
-      label: '历史',
-      icon: <HistoryIcon />,
-      badge: null,
-    },
-    {
-      id: 'templates',
-      label: '模板',
-      icon: <AutoIcon />,
-      badge: 3,
-    },
-  ];
-
   const filteredNodes = useMemo(() => {
     const nodes = Object.entries(DIFY_NODE_TYPES);
     if (!searchTerm) return nodes;
     
-    return nodes.filter(([key, nodeType]) => 
+    return nodes.filter(([_key, nodeType]) => 
       nodeType.label.toLowerCase().includes(searchTerm.toLowerCase()) ||
       nodeType.description.toLowerCase().includes(searchTerm.toLowerCase())
     );
@@ -1015,9 +955,8 @@ const DifyStandardWorkflowEditor: React.FC = () => {
   const [leftPanelCollapsed, setLeftPanelCollapsed] = useState(false);
   const [workflowName, setWorkflowName] = useState('未命名工作流');
   const [isRunning, setIsRunning] = useState(false);
-  const [executionStep, setExecutionStep] = useState(0);
-  const [dragPreview, setDragPreview] = useState<{ x: number; y: number; type: string } | null>(null);
-  const [isConnecting, setIsConnecting] = useState(false);
+  const [_executionStep, _setExecutionStep] = useState(0);
+  const [_isConnecting, _setIsConnecting] = useState(false);
   const [layoutConfig, setLayoutConfig] = useState({
     leftPanelWidth: 280,
     rightPanelWidth: 400,
