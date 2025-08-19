@@ -257,7 +257,7 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
         })
       }}
     >
-      {/* 输入 Handle - 完全由ReactFlow控制 */}
+      {/* 输入 Handle - 简化版，确保拖拽连线正常 */}
       {nodeType.maxTargets > 0 && (
         <Handle
           type="target"
@@ -269,30 +269,12 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
             background: '#ffffff',
             border: `2px solid ${nodeType.color}`,
             borderRadius: '50%',
-            zIndex: 10,
           }}
         />
       )}
 
-      {/* 节点主体内容 - 可点击区域 */}
-      <Box 
-        onClick={(e) => {
-          e.stopPropagation();
-          // 触发节点选择事件，但需要通过自定义事件
-          const nodeClickEvent = new CustomEvent('nodeClick', { 
-            detail: { nodeId: id, nodeData: data } 
-          });
-          document.dispatchEvent(nodeClickEvent);
-        }}
-        sx={{ 
-          cursor: 'pointer',
-          '&:hover': {
-            backgroundColor: 'rgba(0, 0, 0, 0.02)',
-          }
-        }}
-      >
-        {/* 节点头部 */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
+      {/* 节点头部 */}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
         {/* 节点图标 */}
         <Box
           sx={{
@@ -406,9 +388,8 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
           )}
         </Box>
       )}
-      </Box>
 
-      {/* 输出 Handle - 完全由ReactFlow控制 */}
+      {/* 输出 Handle - 简化版，确保拖拽连线正常 */}
       {nodeType.maxSources > 0 && (
         <>
           <Handle
@@ -421,7 +402,6 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
               background: '#ffffff',
               border: `2px solid ${nodeType.color}`,
               borderRadius: '50%',
-              zIndex: 10,
             }}
           />
           
@@ -439,7 +419,6 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
                 background: '#ffffff',
                 border: `2px solid ${nodeType.color}`,
                 borderRadius: '50%',
-                zIndex: 10,
               }}
             />
           )}
@@ -1130,9 +1109,11 @@ const DifyStandardWorkflowEditor: React.FC = () => {
     event.dataTransfer.dropEffect = 'move';
   }, []);
 
-  // 处理节点选择 - 现在通过自定义事件处理，这里保留为空函数避免冲突
+  // 处理节点选择
   const onNodeClick = useCallback((event: React.MouseEvent, node: Node) => {
-    // 不做任何处理，避免与Handle的拖拽冲突
+    setSelectedNode(node);
+    setSelectedEdge(null);
+    setConfigPanelOpen(true);
   }, []);
 
   // 处理边选择
@@ -1250,22 +1231,6 @@ const DifyStandardWorkflowEditor: React.FC = () => {
     setIsRunning(false);
     setExecutionStep(0);
   }, [isRunning, setNodes, setEdges]);
-
-  // 自定义节点点击事件监听
-  useEffect(() => {
-    const handleNodeClick = (event: CustomEvent) => {
-      const { nodeId } = event.detail;
-      const node = nodes.find(n => n.id === nodeId);
-      if (node) {
-        setSelectedNode(node);
-        setSelectedEdge(null);
-        setConfigPanelOpen(true);
-      }
-    };
-
-    document.addEventListener('nodeClick', handleNodeClick as EventListener);
-    return () => document.removeEventListener('nodeClick', handleNodeClick as EventListener);
-  }, [nodes]);
 
   // 键盘快捷键处理
   useEffect(() => {
