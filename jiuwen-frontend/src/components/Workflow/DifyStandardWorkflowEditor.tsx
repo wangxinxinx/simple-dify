@@ -1020,8 +1020,8 @@ const ZoomListener: React.FC = () => {
   return null; // 这个组件不渲染任何内容
 };
 
-// 缩放显示组件 - 常驻右下角
-const ZoomDisplay: React.FC = () => {
+// 综合控制面板组件 - 合并缩放控制和显示
+const IntegratedControlPanel: React.FC = () => {
   const [zoom, setZoom] = useState(1);
 
   useEffect(() => {
@@ -1036,24 +1036,153 @@ const ZoomDisplay: React.FC = () => {
   return (
     <Box
       sx={{
-        position: 'absolute',
-        bottom: 16,
-        right: 16,
+        position: 'fixed',
+        bottom: 24,
+        right: 24,
         backgroundColor: 'rgba(255, 255, 255, 0.95)',
         border: '1px solid #e2e8f0',
-        borderRadius: '8px',
-        padding: '8px 12px',
-        fontSize: '12px',
-        fontWeight: 500,
-        color: '#64748b',
-        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
-        zIndex: 1200,
-        minWidth: '60px',
-        textAlign: 'center',
-        pointerEvents: 'none', // 不阻挡鼠标事件
+        borderRadius: '12px',
+        boxShadow: '0 4px 16px rgba(0, 0, 0, 0.1)',
+        zIndex: 1300,
+        backdropFilter: 'blur(8px)',
+        overflow: 'hidden',
       }}
     >
-      {Math.round(zoom * 100)}%
+      {/* 缩放显示区域 */}
+      <Box
+        sx={{
+          padding: '12px 16px',
+          borderBottom: '1px solid #f1f5f9',
+          textAlign: 'center',
+          backgroundColor: 'rgba(248, 250, 252, 0.5)',
+        }}
+      >
+        <Typography
+          variant="caption"
+          sx={{
+            fontSize: '10px',
+            fontWeight: 500,
+            color: '#94a3b8',
+            display: 'block',
+            mb: 0.5,
+          }}
+        >
+          缩放比例
+        </Typography>
+        <Typography
+          sx={{
+            fontSize: '14px',
+            fontWeight: 600,
+            color: '#1e293b',
+            letterSpacing: '-0.02em',
+          }}
+        >
+          {Math.round(zoom * 100)}%
+        </Typography>
+      </Box>
+
+      {/* 缩放控制区域 */}
+      <ZoomControlButtons />
+    </Box>
+  );
+};
+
+// 缩放控制按钮组件 - 在ReactFlowProvider内部使用useReactFlow
+const ZoomControlButtons: React.FC = () => {
+  const { zoomIn, zoomOut, fitView, getViewport, setViewport } = useReactFlow();
+
+  const handleZoomIn = () => {
+    zoomIn({ duration: 300 });
+  };
+
+  const handleZoomOut = () => {
+    zoomOut({ duration: 300 });
+  };
+
+  const handleFitView = () => {
+    fitView({ padding: 0.1, duration: 600 });
+  };
+
+  const handleResetZoom = () => {
+    setViewport({ x: 0, y: 0, zoom: 1 }, { duration: 600 });
+  };
+
+  return (
+    <Box sx={{ p: 1 }}>
+      {/* 缩放按钮组 */}
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+        <IconButton
+          size="small"
+          onClick={handleZoomIn}
+          sx={{
+            width: 32,
+            height: 32,
+            color: '#475569',
+            backgroundColor: 'transparent',
+            '&:hover': {
+              backgroundColor: 'rgba(71, 85, 105, 0.08)',
+              color: '#1e293b',
+            },
+          }}
+        >
+          <AddIcon sx={{ fontSize: 16 }} />
+        </IconButton>
+        
+        <IconButton
+          size="small"
+          onClick={handleZoomOut}
+          sx={{
+            width: 32,
+            height: 32,
+            color: '#475569',
+            backgroundColor: 'transparent',
+            '&:hover': {
+              backgroundColor: 'rgba(71, 85, 105, 0.08)',
+              color: '#1e293b',
+            },
+          }}
+        >
+          <RemoveIcon sx={{ fontSize: 16 }} />
+        </IconButton>
+        
+        <Box sx={{ height: '1px', backgroundColor: '#f1f5f9', my: 0.5 }} />
+        
+        <IconButton
+          size="small"
+          onClick={handleFitView}
+          sx={{
+            width: 32,
+            height: 32,
+            color: '#475569',
+            backgroundColor: 'transparent',
+            '&:hover': {
+              backgroundColor: 'rgba(71, 85, 105, 0.08)',
+              color: '#1e293b',
+            },
+          }}
+          title="适应视图"
+        >
+          <CenterFocusIcon sx={{ fontSize: 16 }} />
+        </IconButton>
+        
+        <IconButton
+          size="small"
+          onClick={handleResetZoom}
+          sx={{
+            width: 32,
+            height: 32,
+            color: '#475569',
+            backgroundColor: 'transparent',
+            '&:hover': {
+              backgroundColor: 'rgba(71, 85, 105, 0.08)',
+              color: '#1e293b',
+            },
+          }}
+          title="重置缩放"
+        >
+          <RestoreIcon sx={{ fontSize: 16 }} />
+        </IconButton>
+      </Box>
     </Box>
   );
 };
@@ -1894,10 +2023,9 @@ const DifyStandardWorkflowEditor: React.FC = () => {
                     borderRadius: '12px',
                     boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
                   }}
-                  nodeColor={(node) => {
-                    const nodeType = Object.values(DIFY_NODE_TYPES).find(type => type.type === node.data.type);
-                    return nodeType?.color || '#94a3b8';
-                  }}
+                  nodeColor={() => '#cbd5e1'}
+                  nodeStrokeColor={() => '#94a3b8'}
+                  nodeStrokeWidth={1}
                 />
               )}
             </ReactFlow>
