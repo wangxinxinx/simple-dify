@@ -1750,14 +1750,28 @@ const DifyStandardWorkflowEditor: React.FC = () => {
     setEdges(initialEdges);
   }, [setNodes, setEdges]);
 
+  // 禁用页面滚动
+  useEffect(() => {
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, []);
+
   return (
     <Box sx={{ 
-      height: '100%',
+      height: '100vh',
       display: 'flex', 
       flexDirection: 'column',
       overflow: 'hidden',
-      position: 'relative',
-      width: '100%',
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      zIndex: 1000,
     }}>
       {/* 工作流工具栏 - 普通Paper组件 */}
       <Paper 
@@ -1923,6 +1937,19 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               </Tooltip>
             </ButtonGroup>
 
+            {/* 操作提示 */}
+            <Typography 
+              variant="caption" 
+              sx={{ 
+                color: '#94a3b8', 
+                fontSize: '11px',
+                mr: 2,
+                display: { xs: 'none', md: 'block' }
+              }}
+            >
+              空格+拖动移动画布 | 滚轮缩放
+            </Typography>
+
             {/* 设置按钮 */}
             <Tooltip title="设置">
               <IconButton sx={{ ml: 1 }}>
@@ -1952,8 +1979,6 @@ const DifyStandardWorkflowEditor: React.FC = () => {
           position: 'relative',
           height: '100%',
           overflow: 'hidden',
-          border: '1px solid red', // 临时调试边框
-          backgroundColor: 'yellow', // 临时调试背景
         }}>
           <ReactFlowProvider>
             <AutoLayoutHandler onAutoLayout={autoLayout} />
@@ -1984,17 +2009,17 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               nodesDraggable={true}
               nodesConnectable={true}
               elementsSelectable={true}
-              panOnDrag={[1, 2]}
-              panActivationKeyCode={null}
+              panOnDrag={[1]}
+              panActivationKeyCode="Space"
               selectionOnDrag={false}
               selectionKeyCode={null}
               multiSelectionKeyCode={null}
               zoomOnScroll={true}
               zoomOnPinch={true}
               zoomOnDoubleClick={false}
-              preventScrolling={false}
+              preventScrolling={true}
               panOnScrollMode="free"
-              panOnScrollSpeed={1}
+              panOnScrollSpeed={1.5}
               disableKeyboardA11y={false}
               nodeOrigin={[0.5, 0.5]}
               minZoom={0.1}
