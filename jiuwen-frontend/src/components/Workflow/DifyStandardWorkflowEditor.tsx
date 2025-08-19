@@ -476,8 +476,8 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
   );
 };
 
-// Dify 标准连接线组件 - 增强版动画效果
-const DifyStandardEdge = ({ 
+// Dify 标准连接线组件 - 高性能实时跟随版本
+const DifyStandardEdge = React.memo(({ 
   id, 
   sourceX, 
   sourceY, 
@@ -491,7 +491,6 @@ const DifyStandardEdge = ({
   targetPosition,
 }: EdgeProps) => {
   const [isHovered, setIsHovered] = useState(false);
-  const [isConnecting, setIsConnecting] = useState(false);
   
   // 优化的路径计算 - 提升性能和实时性
   const calculatePath = () => {
@@ -772,7 +771,17 @@ const DifyStandardEdge = ({
       </defs>
     </g>
   );
-};
+}, (prevProps, nextProps) => {
+  // 优化比较函数，只在关键属性变化时重新渲染
+  return (
+    prevProps.sourceX === nextProps.sourceX &&
+    prevProps.sourceY === nextProps.sourceY &&
+    prevProps.targetX === nextProps.targetX &&
+    prevProps.targetY === nextProps.targetY &&
+    prevProps.selected === nextProps.selected &&
+    prevProps.data?.status === nextProps.data?.status
+  );
+});
 
 // 左侧节点库组件 - 增强版多标签页设计
 const DifyNodeLibrary = ({ 
@@ -1024,8 +1033,21 @@ const DifyNodeLibrary = ({
 
 // 主组件
 const DifyStandardWorkflowEditor: React.FC = () => {
-  const [nodes, setNodes, onNodesChange] = useNodesState([]);
+  const [nodes, setNodes, defaultOnNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
+  
+  // 优化的节点变化处理器 - 提升连接线实时跟随性能
+  const onNodesChange = useCallback((changes: any) => {
+    // 立即应用节点变化，不等待下一个渲染周期
+    defaultOnNodesChange(changes);
+    
+    // 对于位置变化，强制更新边的渲染
+    const hasPositionChange = changes.some((change: any) => change.type === 'position');
+    if (hasPositionChange) {
+      // 强制重新渲染边组件
+      setEdges(edges => [...edges]);
+    }
+  }, [defaultOnNodesChange, setEdges]);
   const [selectedNode, setSelectedNode] = useState<Node | null>(null);
   const [configPanelOpen, setConfigPanelOpen] = useState(false);
   const [leftPanelCollapsed, setLeftPanelCollapsed] = useState(false);
@@ -1112,13 +1134,14 @@ const DifyStandardWorkflowEditor: React.FC = () => {
       `;
       
       document.body.appendChild(dragImage);
-      event.dataTransfer.setDragImage(dragImage, 120, 32);
+      // 设置拖拽图像的偏移量，使鼠标位于节点中心
+      event.dataTransfer.setDragImage(dragImage, 120, 40);
       
       setTimeout(() => document.body.removeChild(dragImage), 0);
     }
   }, []);
 
-  // 处理画布拖放
+  // 处理画布拖放 - 优化位置计算
   const onDrop = useCallback((event: React.DragEvent) => {
     event.preventDefault();
     
@@ -1127,11 +1150,24 @@ const DifyStandardWorkflowEditor: React.FC = () => {
     
     if (!nodeTypeConfig) return;
 
-    const reactFlowBounds = (event.target as Element).getBoundingClientRect();
+    // 获取ReactFlow画布的边界信息
+    const reactFlowElement = event.currentTarget as HTMLElement;
+    const reactFlowBounds = reactFlowElement.getBoundingClientRect();
+    
+    // 计算相对于画布的精确位置
     const position = {
-      x: event.clientX - reactFlowBounds.left - 120, // 节点宽度的一半
-      y: event.clientY - reactFlowBounds.top - 32,   // 节点高度的一半
+      x: event.clientX - reactFlowBounds.left - 120, // 节点宽度240px的一半
+      y: event.clientY - reactFlowBounds.top - 40,   // 节点高度80px的一半
     };
+    
+    // 确保节点不会被放置在画布边界外
+    const minX = 10;
+    const minY = 10;
+    const maxX = reactFlowBounds.width - 250; // 考虑节点宽度
+    const maxY = reactFlowBounds.height - 90; // 考虑节点高度
+    
+    position.x = Math.max(minX, Math.min(maxX, position.x));
+    position.y = Math.max(minY, Math.min(maxY, position.y));
 
     const newNode: Node = {
       id: `${type}-${Date.now()}`,
@@ -1609,6 +1645,11 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               defaultViewport={{ x: 0, y: 0, zoom: 1 }}
               snapToGrid={false}
               snapGrid={[15, 15]}
+              onlyRenderVisibleElements={false}
+              nodeExtent={undefined}
+              translateExtent={undefined}
+              edgeUpdaterRadius={10}
+              connectionRadius={20}
               style={{ backgroundColor: '#f8fafc' }}
               connectionLineStyle={{
                 stroke: '#1e293b',
