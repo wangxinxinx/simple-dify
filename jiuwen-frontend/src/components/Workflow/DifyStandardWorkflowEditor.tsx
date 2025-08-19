@@ -1012,16 +1012,10 @@ const ZoomListener: React.FC = () => {
     // 初始化缩放值和fitView
     updateZoom();
     
-    // 延迟执行fitView，确保节点已加载
+    // 设置默认100%缩放，不自动fitView
     setTimeout(() => {
-      fitView({ 
-        padding: 0.1,           // 10%边距
-        includeHiddenNodes: false,
-        minZoom: 0.1,
-        maxZoom: 1.5,
-        duration: 800,
-      });
-    }, 500);
+      setViewport({ x: 0, y: 0, zoom: 1 }, { duration: 0 });
+    }, 100);
 
     // 监听缩放变化
     const interval = setInterval(updateZoom, 100);
@@ -1073,21 +1067,20 @@ const ZoomDisplay: React.FC = () => {
     <Box
       sx={{
         position: 'fixed',
-        bottom: 24,
-        right: 24,
-        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+        bottom: 16,
+        right: 16,
+        backgroundColor: 'rgba(255, 255, 255, 0.9)',
         border: '1px solid #e2e8f0',
-        borderRadius: '6px',
-        padding: '6px 12px',
-        fontSize: '12px',
+        borderRadius: '4px',
+        padding: '4px 8px',
+        fontSize: '11px',
         fontWeight: 500,
         color: '#64748b',
-        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+        boxShadow: '0 1px 4px rgba(0, 0, 0, 0.08)',
         zIndex: 1300,
-        minWidth: '50px',
+        minWidth: '40px',
         textAlign: 'center',
         pointerEvents: 'none',
-        backdropFilter: 'blur(4px)',
       }}
     >
       {Math.round(zoom * 100)}%
@@ -1759,10 +1752,11 @@ const DifyStandardWorkflowEditor: React.FC = () => {
 
   return (
     <Box sx={{ 
-      height: '100%',
+      height: 'calc(100vh - 64px)', // 减去Layout AppBar高度
       display: 'flex', 
       flexDirection: 'column',
       overflow: 'hidden',
+      position: 'relative',
     }}>
       {/* 工作流工具栏 - 普通Paper组件 */}
       <Paper 
@@ -1990,12 +1984,16 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               elementsSelectable={true}
               panOnDrag={[1]}
               panActivationKeyCode={null}
+              selectionOnDrag={false}
+              selectionKeyCode={null}
+              multiSelectionKeyCode={null}
               zoomOnScroll={true}
               zoomOnPinch={true}
               zoomOnDoubleClick={false}
               preventScrolling={true}
               panOnScrollMode="free"
               panOnScrollSpeed={1}
+              disableKeyboardA11y={true}
               nodeOrigin={[0.5, 0.5]}
               minZoom={0.1}
               maxZoom={2.0}
