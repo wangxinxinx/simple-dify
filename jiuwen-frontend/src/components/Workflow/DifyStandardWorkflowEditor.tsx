@@ -995,9 +995,9 @@ const DifyNodeLibrary = ({
   );
 };
 
-// 缩放监听组件 - 在ReactFlowProvider内部监听缩放变化
+// 缩放监听组件 - 在ReactFlowProvider内部监听缩放变化和控制事件
 const ZoomListener: React.FC = () => {
-  const { getViewport } = useReactFlow();
+  const { getViewport, zoomIn, zoomOut, fitView, setViewport } = useReactFlow();
 
   useEffect(() => {
     const updateZoom = () => {
@@ -1014,8 +1014,33 @@ const ZoomListener: React.FC = () => {
 
     // 监听缩放变化
     const interval = setInterval(updateZoom, 100);
-    return () => clearInterval(interval);
-  }, [getViewport]);
+    
+    // 监听缩放控制事件
+    const handleZoomControl = (event: CustomEvent) => {
+      const { action } = event.detail;
+      switch (action) {
+        case 'zoomIn':
+          zoomIn({ duration: 300 });
+          break;
+        case 'zoomOut':
+          zoomOut({ duration: 300 });
+          break;
+        case 'fitView':
+          fitView({ padding: 0.1, duration: 600 });
+          break;
+        case 'resetZoom':
+          setViewport({ x: 0, y: 0, zoom: 1 }, { duration: 600 });
+          break;
+      }
+    };
+
+    document.addEventListener('zoomControl', handleZoomControl as EventListener);
+    
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('zoomControl', handleZoomControl as EventListener);
+    };
+  }, [getViewport, zoomIn, zoomOut, fitView, setViewport]);
 
   return null; // 这个组件不渲染任何内容
 };
@@ -1087,24 +1112,26 @@ const IntegratedControlPanel: React.FC = () => {
   );
 };
 
-// 缩放控制按钮组件 - 在ReactFlowProvider内部使用useReactFlow
+// 缩放控制按钮组件 - 通过事件与ReactFlow通信
 const ZoomControlButtons: React.FC = () => {
-  const { zoomIn, zoomOut, fitView, getViewport, setViewport } = useReactFlow();
-
   const handleZoomIn = () => {
-    zoomIn({ duration: 300 });
+    const zoomEvent = new CustomEvent('zoomControl', { detail: { action: 'zoomIn' } });
+    document.dispatchEvent(zoomEvent);
   };
 
   const handleZoomOut = () => {
-    zoomOut({ duration: 300 });
+    const zoomEvent = new CustomEvent('zoomControl', { detail: { action: 'zoomOut' } });
+    document.dispatchEvent(zoomEvent);
   };
 
   const handleFitView = () => {
-    fitView({ padding: 0.1, duration: 600 });
+    const zoomEvent = new CustomEvent('zoomControl', { detail: { action: 'fitView' } });
+    document.dispatchEvent(zoomEvent);
   };
 
   const handleResetZoom = () => {
-    setViewport({ x: 0, y: 0, zoom: 1 }, { duration: 600 });
+    const zoomEvent = new CustomEvent('zoomControl', { detail: { action: 'resetZoom' } });
+    document.dispatchEvent(zoomEvent);
   };
 
   return (
@@ -1125,7 +1152,7 @@ const ZoomControlButtons: React.FC = () => {
             },
           }}
         >
-          <AddIcon sx={{ fontSize: 16 }} />
+          <ZoomInIcon sx={{ fontSize: 16 }} />
         </IconButton>
         
         <IconButton
@@ -1142,7 +1169,7 @@ const ZoomControlButtons: React.FC = () => {
             },
           }}
         >
-          <RemoveIcon sx={{ fontSize: 16 }} />
+          <ZoomOutIcon sx={{ fontSize: 16 }} />
         </IconButton>
         
         <Box sx={{ height: '1px', backgroundColor: '#f1f5f9', my: 0.5 }} />
@@ -1180,7 +1207,7 @@ const ZoomControlButtons: React.FC = () => {
           }}
           title="重置缩放"
         >
-          <RestoreIcon sx={{ fontSize: 16 }} />
+          <CenterFocusIcon sx={{ fontSize: 16 }} />
         </IconButton>
       </Box>
     </Box>
