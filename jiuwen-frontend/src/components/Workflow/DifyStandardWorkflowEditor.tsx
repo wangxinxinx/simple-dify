@@ -1748,7 +1748,18 @@ const DifyStandardWorkflowEditor: React.FC = () => {
   }, [setNodes, setEdges]);
 
   return (
-    <Box sx={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <Box sx={{ 
+      height: '100vh', 
+      width: '100vw',
+      display: 'flex', 
+      flexDirection: 'column',
+      overflow: 'hidden', // 禁止滚动
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+    }}>
       {/* 增强的顶部工具栏 */}
       <AppBar 
         position="static" 
@@ -1925,8 +1936,13 @@ const DifyStandardWorkflowEditor: React.FC = () => {
         </Toolbar>
       </AppBar>
 
-      {/* 主体区域 */}
-      <Box sx={{ flex: 1, display: 'flex' }}>
+      {/* 主体区域 - 占满剩余屏幕空间 */}
+      <Box sx={{ 
+        flex: 1, 
+        display: 'flex',
+        height: 'calc(100vh - 64px)', // 减去AppBar高度
+        overflow: 'hidden',
+      }}>
         {/* 左侧节点库 */}
         <DifyNodeLibrary
           isCollapsed={layoutConfig.leftPanelCollapsed}
@@ -1934,10 +1950,12 @@ const DifyStandardWorkflowEditor: React.FC = () => {
           onDragStart={onDragStart}
         />
 
-        {/* 中央画布 */}
+        {/* 中央画布 - 占满剩余空间 */}
         <Box sx={{ 
           flex: 1, 
           position: 'relative',
+          height: '100%',
+          overflow: 'hidden',
           marginRight: configPanelOpen ? '320px' : '0',
           transition: 'margin-right 0.3s ease-in-out',
         }}>
@@ -1970,13 +1988,13 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               nodesDraggable={true}
               nodesConnectable={true}
               elementsSelectable={true}
-              panOnDrag={[1, 2]}
+              panOnDrag={[1]}
               zoomOnScroll={true}
               zoomOnPinch={true}
-              zoomOnDoubleClick={true}
-              preventScrolling={false}
-              panOnScrollMode="free"
-              panOnScrollSpeed={0.5}
+              zoomOnDoubleClick={false}
+              preventScrolling={true}
+              panOnScrollMode="vertical"
+              panOnScrollSpeed={0}
               nodeOrigin={[0.5, 0.5]}
               minZoom={0.1}
               maxZoom={2.0}
@@ -2006,14 +2024,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
                 variant="dots"
               />
               
-              <Controls 
-                style={{
-                  background: '#ffffff',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '12px',
-                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
-                }}
-              />
+
               
               {layoutConfig.showMiniMap && (
                 <MiniMap 
@@ -2031,8 +2042,8 @@ const DifyStandardWorkflowEditor: React.FC = () => {
             </ReactFlow>
           </ReactFlowProvider>
           
-          {/* 缩放显示器 - 常驻右下角 */}
-          <ZoomDisplay />
+          {/* 综合控制面板 - 常驻右下角 */}
+          <IntegratedControlPanel />
         </Box>
 
         {/* 右侧配置面板 - 固定位置不遮挡画布 */}
