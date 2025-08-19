@@ -212,15 +212,57 @@ const NODE_CATEGORIES = {
 
 // 扩展的节点属性接口
 interface ExtendedNodeProps extends NodeProps {
-  onConnectionPointClick?: (nodeId: string, handleId?: string, event?: React.MouseEvent) => void;
+  onConnectionPointClick?: (nodeId: string, handleId?: string, event?: React.MouseEvent, isHold?: boolean) => void;
 }
 
 // Dify 标准节点组件 - 完全按照官方设计
 const DifyStandardNode = ({ id, data, selected, onConnectionPointClick }: ExtendedNodeProps) => {
   const nodeType = Object.values(DIFY_NODE_TYPES).find(type => type.type === data.type);
   const [isHovered, setIsHovered] = useState(false);
+  const [mouseDownTimer, setMouseDownTimer] = useState<NodeJS.Timeout | null>(null);
+  const [isHoldMode, setIsHoldMode] = useState(false);
 
   if (!nodeType) return null;
+
+  // 处理鼠标按下 - 开始计时
+  const handleMouseDown = (handleId?: string) => (event: React.MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    const timer = setTimeout(() => {
+      setIsHoldMode(true);
+      onConnectionPointClick?.(id, handleId, event, true);
+    }, 200); // 200ms 后进入按住模式
+    
+    setMouseDownTimer(timer);
+  };
+
+  // 处理鼠标抬起 - 判断是点击还是按住
+  const handleMouseUp = (handleId?: string) => (event: React.MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    if (mouseDownTimer) {
+      clearTimeout(mouseDownTimer);
+      setMouseDownTimer(null);
+    }
+    
+    if (!isHoldMode) {
+      // 短时间内抬起 = 点击模式
+      onConnectionPointClick?.(id, handleId, event, false);
+    }
+    
+    setIsHoldMode(false);
+  };
+
+  // 处理鼠标离开 - 清理状态
+  const handleMouseLeave = () => {
+    if (mouseDownTimer) {
+      clearTimeout(mouseDownTimer);
+      setMouseDownTimer(null);
+    }
+    setIsHoldMode(false);
+  };
 
   return (
     <Box
@@ -278,7 +320,9 @@ const DifyStandardNode = ({ id, data, selected, onConnectionPointClick }: Extend
           <Handle
               type="target"
               position={Position.Left}
-              onClick={(event) => onConnectionPointClick?.(id, 'target', event)}
+              onMouseDown={handleMouseDown('target')}
+              onMouseUp={handleMouseUp('target')}
+              onMouseLeave={handleMouseLeave}
               style={{
                 position: 'relative',
                 left: 0,
@@ -289,17 +333,12 @@ const DifyStandardNode = ({ id, data, selected, onConnectionPointClick }: Extend
                 border: `2px solid ${nodeType.color}`,
                 borderRadius: '50%',
                 transition: 'all 0.2s ease-in-out',
-                cursor: 'pointer',
+                cursor: isHoldMode ? 'crosshair' : 'pointer',
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = 'scale(1.5)';
                 e.currentTarget.style.boxShadow = `0 0 0 6px ${alpha(nodeType.color, 0.2)}`;
                 e.currentTarget.style.zIndex = '20';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'scale(1)';
-                e.currentTarget.style.boxShadow = 'none';
-                e.currentTarget.style.zIndex = '10';
               }}
             />
           
@@ -459,7 +498,9 @@ const DifyStandardNode = ({ id, data, selected, onConnectionPointClick }: Extend
             <Handle
               type="source"
               position={Position.Right}
-              onClick={(event) => onConnectionPointClick?.(id, undefined, event)}
+              onMouseDown={handleMouseDown(undefined)}
+              onMouseUp={handleMouseUp(undefined)}
+              onMouseLeave={handleMouseLeave}
               style={{
                 position: 'relative',
                 right: 0,
@@ -470,17 +511,12 @@ const DifyStandardNode = ({ id, data, selected, onConnectionPointClick }: Extend
                 border: `2px solid ${nodeType.color}`,
                 borderRadius: '50%',
                 transition: 'all 0.2s ease-in-out',
-                cursor: 'pointer',
+                cursor: isHoldMode ? 'crosshair' : 'pointer',
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = 'scale(1.5)';
                 e.currentTarget.style.boxShadow = `0 0 0 6px ${alpha(nodeType.color, 0.2)}`;
                 e.currentTarget.style.zIndex = '20';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'scale(1)';
-                e.currentTarget.style.boxShadow = 'none';
-                e.currentTarget.style.zIndex = '10';
               }}
             />
             
@@ -523,7 +559,9 @@ const DifyStandardNode = ({ id, data, selected, onConnectionPointClick }: Extend
                 id="false"
                 type="source"
                 position={Position.Right}
-                onClick={(event) => onConnectionPointClick?.(id, 'false', event)}
+                onMouseDown={handleMouseDown('false')}
+                onMouseUp={handleMouseUp('false')}
+                onMouseLeave={handleMouseLeave}
                 style={{
                   position: 'relative',
                   right: 0,
@@ -534,17 +572,12 @@ const DifyStandardNode = ({ id, data, selected, onConnectionPointClick }: Extend
                   border: `2px solid ${nodeType.color}`,
                   borderRadius: '50%',
                   transition: 'all 0.2s ease-in-out',
-                  cursor: 'pointer',
+                  cursor: isHoldMode ? 'crosshair' : 'pointer',
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = 'scale(1.5)';
                   e.currentTarget.style.boxShadow = `0 0 0 6px ${alpha(nodeType.color, 0.2)}`;
                   e.currentTarget.style.zIndex = '20';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'scale(1)';
-                  e.currentTarget.style.boxShadow = 'none';
-                  e.currentTarget.style.zIndex = '10';
                 }}
               />
               
@@ -1156,21 +1189,6 @@ const DifyStandardWorkflowEditor: React.FC = () => {
     sourceHandleId: undefined,
   });
 
-  // 节点类型映射
-  const nodeTypes = useMemo(() => ({
-    'dify-node': (props: NodeProps) => (
-      <DifyStandardNode 
-        {...props} 
-        onConnectionPointClick={handleConnectionPointClick}
-      />
-    ),
-  }), [handleConnectionPointClick]);
-
-  // 连接线类型映射
-  const edgeTypes = useMemo(() => ({
-    'dify-edge': DifyStandardEdge,
-  }), []);
-
   // 处理连接
   const onConnect = useCallback((params: Connection) => {
     const newEdge = {
@@ -1182,24 +1200,30 @@ const DifyStandardWorkflowEditor: React.FC = () => {
     setEdges((eds) => addEdge(newEdge, eds));
   }, [setEdges]);
 
-  // 处理连接点点击 - 弹出节点选择菜单
-  const handleConnectionPointClick = useCallback((nodeId: string, handleId?: string, event?: React.MouseEvent) => {
-    if (event) {
-      event.stopPropagation();
-      
-      // 获取点击位置 (相对于视口)
-      const rect = (event.target as Element).getBoundingClientRect();
-      
-      setNodeSelectionMenu({
-        open: true,
-        position: {
-          x: rect.left + rect.width / 2,
-          y: rect.top + rect.height / 2,
-        },
-        sourceNodeId: nodeId,
-        sourceHandleId: handleId,
-      });
+  // 处理连接点交互 - 点击添加节点，按住连线
+  const handleConnectionPointInteraction = useCallback((nodeId: string, handleId?: string, event?: React.MouseEvent, isHold = false) => {
+    if (!event) return;
+    
+    event.stopPropagation();
+    
+    if (isHold) {
+      // 按住模式：启动连线拖拽 (保持 ReactFlow 默认行为)
+      console.log('开始连线模式', { nodeId, handleId });
+      return;
     }
+    
+    // 点击模式：弹出节点选择菜单
+    const rect = (event.target as Element).getBoundingClientRect();
+    
+    setNodeSelectionMenu({
+      open: true,
+      position: {
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+      },
+      sourceNodeId: nodeId,
+      sourceHandleId: handleId,
+    });
   }, []);
 
   // 处理从菜单添加节点
@@ -1259,6 +1283,21 @@ const DifyStandardWorkflowEditor: React.FC = () => {
     // 关闭菜单
     setNodeSelectionMenu(prev => ({ ...prev, open: false }));
   }, [nodeSelectionMenu, nodes, setNodes, setEdges]);
+
+  // 节点类型映射 (移到函数定义之后)
+  const nodeTypes = useMemo(() => ({
+    'dify-node': (props: NodeProps) => (
+      <DifyStandardNode 
+        {...props} 
+        onConnectionPointClick={handleConnectionPointInteraction}
+      />
+    ),
+  }), [handleConnectionPointInteraction]);
+
+  // 连接线类型映射
+  const edgeTypes = useMemo(() => ({
+    'dify-edge': DifyStandardEdge,
+  }), []);
 
   // 处理节点拖拽开始
   const onDragStart = useCallback((event: React.DragEvent, nodeType: string) => {
