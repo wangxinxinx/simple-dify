@@ -674,32 +674,32 @@ const DifyStandardEdge = React.memo(({
         </style>
         <marker
           id={`arrowhead-${id}`}
-          markerWidth="8"
-          markerHeight="6"
-          refX="7"
-          refY="3"
+          markerWidth="10"
+          markerHeight="8"
+          refX="8"
+          refY="4"
           orient="auto"
           markerUnits="strokeWidth"
         >
-          {/* 现代化双线箭头设计 */}
+          {/* 现代化大开口箭头设计 */}
           <path
-            d="M1,1 L7,3 L1,5"
+            d="M1,0.5 L8,4 L1,7.5"
             fill="none"
             stroke={getEdgeColor()}
-            strokeWidth="2"
+            strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
             style={{ 
               transition: 'stroke 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-              filter: 'drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1))',
+              filter: 'drop-shadow(0 1px 3px rgba(0, 0, 0, 0.15))',
             }}
           />
-          {/* 内部高光效果 */}
+          {/* 内部高光效果 - 更明显的高光 */}
           <path
-            d="M2,2 L6,3 L2,4"
+            d="M2.5,1.5 L7,4 L2.5,6.5"
             fill="none"
-            stroke="rgba(255, 255, 255, 0.3)"
-            strokeWidth="0.5"
+            stroke="rgba(255, 255, 255, 0.4)"
+            strokeWidth="0.8"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -709,28 +709,28 @@ const DifyStandardEdge = React.memo(({
         {data?.status === 'success' && (
           <marker
             id={`arrowhead-success-${id}`}
-            markerWidth="8"
-            markerHeight="6"
-            refX="7"
-            refY="3"
+            markerWidth="10"
+            markerHeight="8"
+            refX="8"
+            refY="4"
             orient="auto"
           >
             <path
-              d="M1,1 L7,3 L1,5"
+              d="M1,0.5 L8,4 L1,7.5"
               fill="none"
               stroke="#059669"
-              strokeWidth="2"
+              strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
               style={{ 
-                filter: 'drop-shadow(0 1px 2px rgba(5, 150, 105, 0.3))',
+                filter: 'drop-shadow(0 1px 3px rgba(5, 150, 105, 0.4))',
               }}
             />
             <path
-              d="M2,2 L6,3 L2,4"
+              d="M2.5,1.5 L7,4 L2.5,6.5"
               fill="none"
-              stroke="rgba(255, 255, 255, 0.4)"
-              strokeWidth="0.5"
+              stroke="rgba(255, 255, 255, 0.5)"
+              strokeWidth="0.8"
               strokeLinecap="round"
             />
           </marker>
@@ -1032,6 +1032,35 @@ const DifyNodeLibrary = ({
   );
 };
 
+// 自动布局处理组件 - 在ReactFlowProvider内部使用useReactFlow
+const AutoLayoutHandler: React.FC<{ onAutoLayout: () => void }> = ({ onAutoLayout }) => {
+  const { fitView, getViewport, setViewport } = useReactFlow();
+  
+  useEffect(() => {
+    const handleAutoLayout = async (event: CustomEvent) => {
+      const { bounds, nodeCount } = event.detail;
+      
+      if (nodeCount === 0) return;
+      
+      // 延迟执行fitView，等待节点位置更新完成
+      setTimeout(() => {
+        fitView({
+          padding: 0.15,          // 15%的边距
+          includeHiddenNodes: false,
+          minZoom: 0.3,
+          maxZoom: 1.2,
+          duration: 1200,         // 1.2秒的平滑缩放动画
+        });
+      }, 400); // 等待节点移动动画完成
+    };
+
+    document.addEventListener('autoLayoutComplete', handleAutoLayout as EventListener);
+    return () => document.removeEventListener('autoLayoutComplete', handleAutoLayout as EventListener);
+  }, [fitView]);
+
+  return null; // 这个组件不渲染任何内容
+};
+
 // 主组件
 const DifyStandardWorkflowEditor: React.FC = () => {
   const [nodes, setNodes, defaultOnNodesChange] = useNodesState([]);
@@ -1148,11 +1177,26 @@ const DifyStandardWorkflowEditor: React.FC = () => {
     // 添加布局动画效果
     setNodes(newNodes);
     
-    // 自动适应视图
+    // 计算布局边界
+    const bounds = {
+      minX: Math.min(...newNodes.map(n => n.position.x)),
+      maxX: Math.max(...newNodes.map(n => n.position.x)) + 240,
+      minY: Math.min(...newNodes.map(n => n.position.y)),
+      maxY: Math.max(...newNodes.map(n => n.position.y)) + 80,
+    };
+    
+    // 触发自动居中和缩放事件
     setTimeout(() => {
-      // 这里可以添加fitView调用，但需要ReactFlow实例
-      console.log('自动布局完成，共', layers.length, '层，', nodes.length, '个节点');
-    }, 100);
+      const autoLayoutEvent = new CustomEvent('autoLayoutComplete', {
+        detail: { 
+          bounds,
+          layers: layers.length,
+          nodeCount: newNodes.length,
+        }
+      });
+      document.dispatchEvent(autoLayoutEvent);
+      console.log(`自动布局完成：${layers.length}层，${newNodes.length}个节点`);
+    }, 200);
   }, [nodes, edges, setNodes]);
   
   const [selectedNode, setSelectedNode] = useState<Node | null>(null);
@@ -1724,6 +1768,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
           transition: 'margin-right 0.3s ease-in-out',
         }}>
           <ReactFlowProvider>
+            <AutoLayoutHandler onAutoLayout={autoLayout} />
             <ReactFlow
               nodes={nodes}
               edges={edges}
