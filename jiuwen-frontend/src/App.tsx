@@ -15,22 +15,35 @@ const theme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: '#2196F3',
-      light: '#64B5F6',
-      dark: '#1976D2',
+      main: '#1e293b',      // 深蓝灰色 - 商务主色
+      light: '#475569',     // 中灰蓝
+      dark: '#0f172a',      // 深色
     },
     secondary: {
-      main: '#FF4081',
-      light: '#FF80AB',
-      dark: '#C51162',
+      main: '#64748b',      // 中性灰色
+      light: '#94a3b8',     // 浅灰
+      dark: '#334155',      // 深灰
     },
     background: {
-      default: '#F8FAFC',
-      paper: '#FFFFFF',
+      default: '#f8fafc',   // 极浅灰背景
+      paper: '#ffffff',     // 纯白卡片
     },
     text: {
-      primary: '#1A202C',
-      secondary: '#4A5568',
+      primary: '#0f172a',   // 深色文字
+      secondary: '#64748b', // 中性灰文字
+    },
+    divider: '#e2e8f0',     // 分割线颜色
+    grey: {
+      50: '#f8fafc',
+      100: '#f1f5f9',
+      200: '#e2e8f0',
+      300: '#cbd5e1',
+      400: '#94a3b8',
+      500: '#64748b',
+      600: '#475569',
+      700: '#334155',
+      800: '#1e293b',
+      900: '#0f172a',
     },
   },
   typography: {

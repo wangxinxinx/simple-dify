@@ -1602,32 +1602,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
                 />
               )}
 
-              {/* 操作提示 */}
-              <Box
-                sx={{
-                  position: 'absolute',
-                  top: 16,
-                  left: 16,
-                  backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                  border: '1px solid #e5e7eb',
-                  borderRadius: '8px',
-                  padding: '8px 12px',
-                  fontSize: '12px',
-                  color: '#6b7280',
-                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
-                  zIndex: 1000,
-                }}
-              >
-                <Typography sx={{ fontSize: '11px', fontWeight: 500, mb: 0.5 }}>
-                  操作提示:
-                </Typography>
-                <Typography sx={{ fontSize: '10px' }}>
-                  • 拖拽连接点创建连线
-                </Typography>
-                <Typography sx={{ fontSize: '10px' }}>
-                  • 从左侧拖拽节点到画布
-                </Typography>
-              </Box>
+
             </ReactFlow>
           </ReactFlowProvider>
         </Box>
