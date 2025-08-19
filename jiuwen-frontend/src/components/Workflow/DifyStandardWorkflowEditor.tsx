@@ -257,40 +257,20 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
         })
       }}
     >
-      {/* 输入 Handle - 增强版 */}
+      {/* 输入 Handle - 简化版，确保拖拽连线正常 */}
       {nodeType.maxTargets > 0 && (
-        <Box
-          sx={{
-            position: 'absolute',
+        <Handle
+          type="target"
+          position={Position.Left}
+          style={{
             left: -8,
-            top: '50%',
-            transform: 'translateY(-50%)',
-            zIndex: 10,
+            width: 16,
+            height: 16,
+            background: '#ffffff',
+            border: `2px solid ${nodeType.color}`,
+            borderRadius: '50%',
           }}
-        >
-          <Handle
-            type="target"
-            position={Position.Left}
-            style={{
-              left: -8,
-              width: 16,
-              height: 16,
-              background: '#ffffff',
-              border: `2px solid ${nodeType.color}`,
-              borderRadius: '50%',
-              transition: 'all 0.2s ease-in-out',
-              cursor: 'crosshair',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'scale(1.3)';
-              e.currentTarget.style.boxShadow = `0 0 0 4px ${alpha(nodeType.color, 0.3)}`;
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'scale(1)';
-              e.currentTarget.style.boxShadow = 'none';
-            }}
-          />
-        </Box>
+        />
       )}
 
       {/* 节点头部 */}
@@ -409,7 +389,7 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
         </Box>
       )}
 
-      {/* 输出 Handle - 简化版，只支持拖拽连线 */}
+      {/* 输出 Handle - 简化版，确保拖拽连线正常 */}
       {nodeType.maxSources > 0 && (
         <>
           <Handle
@@ -422,16 +402,6 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
               background: '#ffffff',
               border: `2px solid ${nodeType.color}`,
               borderRadius: '50%',
-              transition: 'all 0.2s ease-in-out',
-              cursor: 'crosshair',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'scale(1.3)';
-              e.currentTarget.style.boxShadow = `0 0 0 4px ${alpha(nodeType.color, 0.3)}`;
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'scale(1)';
-              e.currentTarget.style.boxShadow = 'none';
             }}
           />
           
@@ -449,16 +419,6 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
                 background: '#ffffff',
                 border: `2px solid ${nodeType.color}`,
                 borderRadius: '50%',
-                transition: 'all 0.2s ease-in-out',
-                cursor: 'crosshair',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'scale(1.3)';
-                e.currentTarget.style.boxShadow = `0 0 0 4px ${alpha(nodeType.color, 0.3)}`;
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'scale(1)';
-                e.currentTarget.style.boxShadow = 'none';
               }}
             />
           )}
@@ -1595,11 +1555,18 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               nodeTypes={nodeTypes}
               edgeTypes={edgeTypes}
               fitView
+              connectOnClick={false}
+              deleteKeyCode={46}
+              multiSelectionKeyCode={17}
               style={{ backgroundColor: '#f8fafc' }}
               connectionLineStyle={{
                 stroke: '#3b82f6',
                 strokeWidth: 2,
                 strokeDasharray: '5,5',
+              }}
+              defaultEdgeOptions={{
+                type: 'dify-edge',
+                animated: false,
               }}
             >
               {layoutConfig.showGrid && (
