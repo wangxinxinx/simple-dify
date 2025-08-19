@@ -16,6 +16,17 @@ import {
   AppBar,
   Toolbar,
   alpha,
+  Tabs,
+  Tab,
+  Badge,
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
+  Card,
+  CardContent,
+  List,
+  ListItem,
+  ListItemText,
 } from '@mui/material';
 import {
   PlayArrow as StartIcon,
@@ -48,6 +59,11 @@ import {
   BugReport as DebugIcon,
   AccountTree as WorkflowIcon,
   AutoAwesome as AutoIcon,
+  DataObject as VariableIcon,
+  History as HistoryIcon,
+  Layers as LayersIcon,
+  Timeline as TimelineIcon,
+  Code as CodeExampleIcon,
 } from '@mui/icons-material';
 import ReactFlow, {
   Node,
@@ -66,6 +82,8 @@ import ReactFlow, {
   EdgeProps,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
+import EnhancedLeftPanel from './EnhancedLeftPanel';
+import BottomStatusPanel from './BottomStatusPanel';
 
 // Dify 官方节点类型定义 - 完全按照官方规范
 const DIFY_NODE_TYPES = {
@@ -843,7 +861,7 @@ const DifyStandardEdge = ({
   );
 };
 
-// 左侧节点库组件 - 增强版多标签页设计
+// 左侧节点库组件 - 完整多标签页设计
 const DifyNodeLibrary = ({ 
   isCollapsed, 
   onToggleCollapse, 
@@ -853,6 +871,7 @@ const DifyNodeLibrary = ({
   onToggleCollapse: () => void;
   onDragStart: (event: React.DragEvent, nodeType: string) => void;
 }) => {
+  const [activeTab, setActiveTab] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
   const [expandedCategories, setExpandedCategories] = useState<string[]>(['basic', 'model', 'logic', 'transform']);
 
@@ -863,6 +882,34 @@ const DifyNodeLibrary = ({
         : [...prev, category]
     );
   };
+
+  // 标签页定义
+  const panelTabs = [
+    {
+      id: 'nodes',
+      label: '节点库',
+      icon: <LayersIcon />,
+      badge: Object.keys(DIFY_NODE_TYPES).length,
+    },
+    {
+      id: 'variables',
+      label: '变量',
+      icon: <VariableIcon />,
+      badge: 5,
+    },
+    {
+      id: 'history',
+      label: '历史',
+      icon: <HistoryIcon />,
+      badge: null,
+    },
+    {
+      id: 'templates',
+      label: '模板',
+      icon: <AutoIcon />,
+      badge: 3,
+    },
+  ];
 
   const filteredNodes = useMemo(() => {
     const nodes = Object.entries(DIFY_NODE_TYPES);
@@ -1081,6 +1128,8 @@ const DifyStandardWorkflowEditor: React.FC = () => {
     fullscreen: false,
     showGrid: true,
     showMiniMap: true,
+    bottomPanelVisible: false,
+    bottomPanelHeight: 200,
   });
   const [pendingConnection, setPendingConnection] = useState<{
     sourceNodeId: string;
@@ -1568,7 +1617,12 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               <Tooltip title="调试模式">
                 <Button
                   startIcon={<DebugIcon />}
-                  sx={{ minWidth: 'auto', px: 1.5 }}
+                  onClick={() => setLayoutConfig(prev => ({ ...prev, bottomPanelVisible: !prev.bottomPanelVisible }))}
+                  sx={{ 
+                    minWidth: 'auto', 
+                    px: 1.5,
+                    color: layoutConfig.bottomPanelVisible ? '#3b82f6' : '#6b7280',
+                  }}
                 />
               </Tooltip>
             </ButtonGroup>
@@ -1635,7 +1689,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
       {/* 主体区域 */}
       <Box sx={{ flex: 1, display: 'flex' }}>
         {/* 左侧节点库 */}
-        <DifyNodeLibrary
+        <EnhancedLeftPanel
           isCollapsed={layoutConfig.leftPanelCollapsed}
           onToggleCollapse={() => setLayoutConfig(prev => ({ ...prev, leftPanelCollapsed: !prev.leftPanelCollapsed }))}
           onDragStart={onDragStart}
@@ -1757,6 +1811,13 @@ const DifyStandardWorkflowEditor: React.FC = () => {
           </Box>
         </Drawer>
       </Box>
+
+      {/* 底部状态面板 */}
+      <BottomStatusPanel
+        isVisible={layoutConfig.bottomPanelVisible}
+        onToggle={() => setLayoutConfig(prev => ({ ...prev, bottomPanelVisible: !prev.bottomPanelVisible }))}
+        height={layoutConfig.bottomPanelHeight}
+      />
     </Box>
   );
 };
