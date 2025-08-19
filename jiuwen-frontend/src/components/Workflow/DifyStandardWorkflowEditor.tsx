@@ -1995,6 +1995,15 @@ const DifyStandardWorkflowEditor: React.FC = () => {
                 setSelectedNode(null);
                 setConfigPanelOpen(false);
               }}
+              onPaneMouseDown={(event) => {
+                // 确保可以拖动画布
+                if (event.button === 0 || event.button === 1) { // 左键或中键
+                  event.currentTarget.style.cursor = 'grabbing';
+                }
+              }}
+              onPaneMouseUp={(event) => {
+                event.currentTarget.style.cursor = 'default';
+              }}
               onConnectStart={() => setIsConnecting(true)}
               onConnectEnd={() => setIsConnecting(false)}
               nodeTypes={nodeTypes}
@@ -2007,11 +2016,12 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               nodesDraggable={true}
               nodesConnectable={true}
               elementsSelectable={true}
-              panOnDrag={[2]}
+              panOnDrag={true}
               panActivationKeyCode={null}
               selectionOnDrag={false}
               selectionKeyCode={null}
               multiSelectionKeyCode={null}
+              deleteKeyCode={null}
               onlyRenderVisibleElements={false}
               zoomOnScroll={true}
               zoomOnPinch={true}
@@ -2089,12 +2099,13 @@ const DifyStandardWorkflowEditor: React.FC = () => {
         <Box
           sx={{
             position: 'fixed',
-            top: 128, // Layout AppBar(64px) + 工作流工具栏(64px)
+            top: '25vh', // 从视口25%位置开始
             right: 0,
             width: '320px',
-            height: 'calc(100vh - 128px)', // 减去两个工具栏高度
+            height: '50vh', // 50%视口高度，更美观
             backgroundColor: '#ffffff',
             borderLeft: '1px solid #e2e8f0',
+            borderRadius: '12px 0 0 12px',
             boxShadow: '-4px 0 16px rgba(0, 0, 0, 0.15)',
             transform: configPanelOpen ? 'translateX(0)' : 'translateX(100%)',
             transition: 'transform 0.3s ease-in-out',
