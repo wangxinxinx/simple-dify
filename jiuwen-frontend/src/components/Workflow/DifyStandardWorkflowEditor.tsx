@@ -27,9 +27,7 @@ import {
   List,
   ListItem,
   ListItemText,
-  Menu,
-  MenuItem,
-  MenuList,
+
 } from '@mui/material';
 import {
   PlayArrow as StartIcon,
@@ -210,24 +208,12 @@ const NODE_CATEGORIES = {
   transform: { label: '数据处理', icon: '📊' },
 };
 
-// 扩展的节点属性接口
-interface ExtendedNodeProps extends NodeProps {
-  onConnectionPointClick?: (nodeId: string, handleId?: string, event?: React.MouseEvent, isHold?: boolean) => void;
-}
-
-// Dify 标准节点组件 - 完全按照官方设计
-const DifyStandardNode = ({ id, data, selected, onConnectionPointClick }: ExtendedNodeProps) => {
+// Dify 标准节点组件 - 简化版，只支持拖拽连线
+const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
   const nodeType = Object.values(DIFY_NODE_TYPES).find(type => type.type === data.type);
   const [isHovered, setIsHovered] = useState(false);
 
   if (!nodeType) return null;
-
-  // 连接点双击处理 - 添加节点
-  const handleConnectionPointDoubleClick = (handleId?: string) => (event: React.MouseEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-    onConnectionPointClick?.(id, handleId, event, false);
-  };
 
   return (
     <Box
@@ -283,55 +269,27 @@ const DifyStandardNode = ({ id, data, selected, onConnectionPointClick }: Extend
           }}
         >
           <Handle
-              type="target"
-              position={Position.Left}
-              onDoubleClick={handleConnectionPointDoubleClick('target')}
-              style={{
-                position: 'relative',
-                left: 0,
-                top: 0,
-                width: 16,
-                height: 16,
-                background: '#ffffff',
-                border: `2px solid ${nodeType.color}`,
-                borderRadius: '50%',
-                transition: 'all 0.2s ease-in-out',
-                cursor: 'crosshair',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'scale(1.5)';
-                e.currentTarget.style.boxShadow = `0 0 0 6px ${alpha(nodeType.color, 0.2)}`;
-                e.currentTarget.style.zIndex = '20';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'scale(1)';
-                e.currentTarget.style.boxShadow = 'none';
-                e.currentTarget.style.zIndex = '10';
-              }}
-            />
-          
-          {/* + 号指示器 */}
-          <Box
-            sx={{
-              position: 'absolute',
-              left: '50%',
-              top: '50%',
-              transform: 'translate(-50%, -50%)',
-              width: 12,
-              height: 12,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '10px',
-              fontWeight: 'bold',
-              color: nodeType.color,
-              pointerEvents: 'none',
-              opacity: isHovered ? 1 : 0,
-              transition: 'opacity 0.2s ease-in-out',
+            type="target"
+            position={Position.Left}
+            style={{
+              left: -8,
+              width: 16,
+              height: 16,
+              background: '#ffffff',
+              border: `2px solid ${nodeType.color}`,
+              borderRadius: '50%',
+              transition: 'all 0.2s ease-in-out',
+              cursor: 'crosshair',
             }}
-          >
-            +
-          </Box>
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'scale(1.3)';
+              e.currentTarget.style.boxShadow = `0 0 0 4px ${alpha(nodeType.color, 0.3)}`;
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'scale(1)';
+              e.currentTarget.style.boxShadow = 'none';
+            }}
+          />
         </Box>
       )}
 
@@ -451,26 +409,41 @@ const DifyStandardNode = ({ id, data, selected, onConnectionPointClick }: Extend
         </Box>
       )}
 
-      {/* 输出 Handle - 增强版 */}
+      {/* 输出 Handle - 简化版，只支持拖拽连线 */}
       {nodeType.maxSources > 0 && (
         <>
-          <Box
-            sx={{
-              position: 'absolute',
+          <Handle
+            type="source"
+            position={Position.Right}
+            style={{
               right: -8,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              zIndex: 10,
+              width: 16,
+              height: 16,
+              background: '#ffffff',
+              border: `2px solid ${nodeType.color}`,
+              borderRadius: '50%',
+              transition: 'all 0.2s ease-in-out',
+              cursor: 'crosshair',
             }}
-          >
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'scale(1.3)';
+              e.currentTarget.style.boxShadow = `0 0 0 4px ${alpha(nodeType.color, 0.3)}`;
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'scale(1)';
+              e.currentTarget.style.boxShadow = 'none';
+            }}
+          />
+          
+          {/* 多输出节点的第二个 Handle */}
+          {nodeType.maxSources > 1 && (
             <Handle
+              id="false"
               type="source"
               position={Position.Right}
-              onDoubleClick={handleConnectionPointDoubleClick(undefined)}
               style={{
-                position: 'relative',
-                right: 0,
-                top: 0,
+                right: -8,
+                top: '70%',
                 width: 16,
                 height: 16,
                 background: '#ffffff',
@@ -480,104 +453,14 @@ const DifyStandardNode = ({ id, data, selected, onConnectionPointClick }: Extend
                 cursor: 'crosshair',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'scale(1.5)';
-                e.currentTarget.style.boxShadow = `0 0 0 6px ${alpha(nodeType.color, 0.2)}`;
-                e.currentTarget.style.zIndex = '20';
+                e.currentTarget.style.transform = 'scale(1.3)';
+                e.currentTarget.style.boxShadow = `0 0 0 4px ${alpha(nodeType.color, 0.3)}`;
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = 'scale(1)';
                 e.currentTarget.style.boxShadow = 'none';
-                e.currentTarget.style.zIndex = '10';
               }}
             />
-            
-            {/* + 号指示器 */}
-            <Box
-              sx={{
-                position: 'absolute',
-                left: '50%',
-                top: '50%',
-                transform: 'translate(-50%, -50%)',
-                width: 12,
-                height: 12,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '10px',
-                fontWeight: 'bold',
-                color: nodeType.color,
-                pointerEvents: 'none',
-                opacity: isHovered ? 1 : 0,
-                transition: 'opacity 0.2s ease-in-out',
-              }}
-            >
-              +
-            </Box>
-          </Box>
-          
-          {/* 多输出节点的第二个 Handle */}
-          {nodeType.maxSources > 1 && (
-            <Box
-              sx={{
-                position: 'absolute',
-                right: -8,
-                top: '70%',
-                transform: 'translateY(-50%)',
-                zIndex: 10,
-              }}
-            >
-              <Handle
-                id="false"
-                type="source"
-                position={Position.Right}
-                onDoubleClick={handleConnectionPointDoubleClick('false')}
-                style={{
-                  position: 'relative',
-                  right: 0,
-                  top: 0,
-                  width: 16,
-                  height: 16,
-                  background: '#ffffff',
-                  border: `2px solid ${nodeType.color}`,
-                  borderRadius: '50%',
-                  transition: 'all 0.2s ease-in-out',
-                  cursor: 'crosshair',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'scale(1.5)';
-                  e.currentTarget.style.boxShadow = `0 0 0 6px ${alpha(nodeType.color, 0.2)}`;
-                  e.currentTarget.style.zIndex = '20';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'scale(1)';
-                  e.currentTarget.style.boxShadow = 'none';
-                  e.currentTarget.style.zIndex = '10';
-                }}
-              />
-              
-              {/* + 号指示器 */}
-              <Box
-                sx={{
-                  position: 'absolute',
-                  left: '50%',
-                  top: '50%',
-                  transform: 'translate(-50%, -50%)',
-                  width: 12,
-                  height: 12,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '10px',
-                  fontWeight: 'bold',
-                  color: nodeType.color,
-                  pointerEvents: 'none',
-                  opacity: isHovered ? 1 : 0,
-                  transition: 'opacity 0.2s ease-in-out',
-                }}
-              >
-                +
-              </Box>
-            </Box>
           )}
         </>
       )}
@@ -1151,17 +1034,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
     sourceHandleId?: string;
     position: { x: number; y: number };
   } | null>(null);
-  const [nodeSelectionMenu, setNodeSelectionMenu] = useState<{
-    open: boolean;
-    position: { x: number; y: number };
-    sourceNodeId: string;
-    sourceHandleId?: string;
-  }>({
-    open: false,
-    position: { x: 0, y: 0 },
-    sourceNodeId: '',
-    sourceHandleId: undefined,
-  });
+
 
   // 处理连接
   const onConnect = useCallback((params: Connection) => {
@@ -1174,94 +1047,12 @@ const DifyStandardWorkflowEditor: React.FC = () => {
     setEdges((eds) => addEdge(newEdge, eds));
   }, [setEdges]);
 
-  // 处理连接点双击 - 添加节点
-  const handleConnectionPointInteraction = useCallback((nodeId: string, handleId?: string, event?: React.MouseEvent) => {
-    if (!event) return;
-    
-    event.preventDefault();
-    event.stopPropagation();
-    
-    // 弹出节点选择菜单
-    const rect = (event.target as Element).getBoundingClientRect();
-    
-    setNodeSelectionMenu({
-      open: true,
-      position: {
-        x: rect.left + rect.width / 2,
-        y: rect.top + rect.height / 2,
-      },
-      sourceNodeId: nodeId,
-      sourceHandleId: handleId,
-    });
-  }, []);
 
-  // 处理从菜单添加节点
-  const handleAddNodeFromMenu = useCallback((nodeType: string) => {
-    if (!nodeSelectionMenu.open) return;
 
-    const nodeTypeConfig = Object.values(DIFY_NODE_TYPES).find(nt => nt.type === nodeType);
-    if (!nodeTypeConfig) return;
-
-    // 计算新节点位置 (相对于画布)
-    const canvasRect = document.querySelector('.react-flow__renderer')?.getBoundingClientRect();
-    if (!canvasRect) {
-      console.warn('无法找到画布元素');
-      return;
-    }
-
-    const position = {
-      x: nodeSelectionMenu.position.x - canvasRect.left + 80,  // 向右偏移
-      y: nodeSelectionMenu.position.y - canvasRect.top - 32,   // 调整垂直位置
-    };
-
-    // 创建新节点
-    const newNode: Node = {
-      id: `${nodeType}-${Date.now()}`,
-      type: 'dify-node',
-      position,
-      data: { 
-        type: nodeType,
-        title: nodeTypeConfig.label,
-        description: nodeTypeConfig.description,
-        status: 'idle',
-        variables: nodeType === 'llm' ? ['{{#sys.query#}}'] : undefined,
-      },
-    };
-
-    setNodes((nds) => nds.concat(newNode));
-
-    // 自动连接到源节点 (修复连接逻辑)
-    const sourceNode = nodes.find(n => n.id === nodeSelectionMenu.sourceNodeId);
-    if (sourceNode) {
-      const newEdge = {
-        id: `${nodeSelectionMenu.sourceNodeId}-${newNode.id}`,
-        source: nodeSelectionMenu.sourceNodeId,
-        sourceHandle: nodeSelectionMenu.sourceHandleId === 'target' ? undefined : nodeSelectionMenu.sourceHandleId,
-        target: newNode.id,
-        targetHandle: undefined,
-        type: 'dify-edge',
-        animated: false,
-        data: {
-          label: nodeSelectionMenu.sourceHandleId === 'false' ? 'False' : 'True',
-        },
-      };
-
-      setEdges((eds) => addEdge(newEdge, eds));
-    }
-
-    // 关闭菜单
-    setNodeSelectionMenu(prev => ({ ...prev, open: false }));
-  }, [nodeSelectionMenu, nodes, setNodes, setEdges]);
-
-  // 节点类型映射 (移到函数定义之后)
+  // 节点类型映射 - 简化版
   const nodeTypes = useMemo(() => ({
-    'dify-node': (props: NodeProps) => (
-      <DifyStandardNode 
-        {...props} 
-        onConnectionPointClick={handleConnectionPointInteraction}
-      />
-    ),
-  }), [handleConnectionPointInteraction]);
+    'dify-node': DifyStandardNode,
+  }), []);
 
   // 连接线类型映射
   const edgeTypes = useMemo(() => ({
@@ -1798,7 +1589,6 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               onPaneClick={() => {
                 setSelectedNode(null);
                 setConfigPanelOpen(false);
-                setNodeSelectionMenu(prev => ({ ...prev, open: false }));
               }}
               onConnectStart={() => setIsConnecting(true)}
               onConnectEnd={() => setIsConnecting(false)}
@@ -1862,13 +1652,13 @@ const DifyStandardWorkflowEditor: React.FC = () => {
                 }}
               >
                 <Typography sx={{ fontSize: '11px', fontWeight: 500, mb: 0.5 }}>
-                  连接操作提示:
+                  操作提示:
                 </Typography>
                 <Typography sx={{ fontSize: '10px' }}>
-                  • 拖拽连接点 = 创建连线
+                  • 拖拽连接点创建连线
                 </Typography>
                 <Typography sx={{ fontSize: '10px' }}>
-                  • 双击连接点 = 添加节点
+                  • 从左侧拖拽节点到画布
                 </Typography>
               </Box>
             </ReactFlow>
@@ -1934,96 +1724,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
         height={layoutConfig.bottomPanelHeight}
       />
 
-      {/* 节点选择菜单 */}
-      <Menu
-        open={nodeSelectionMenu.open}
-        onClose={() => setNodeSelectionMenu(prev => ({ ...prev, open: false }))}
-        anchorReference="anchorPosition"
-        anchorPosition={{
-          top: nodeSelectionMenu.position.y,
-          left: nodeSelectionMenu.position.x,
-        }}
-        sx={{
-          '& .MuiPaper-root': {
-            borderRadius: '12px',
-            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.12)',
-            border: '1px solid #e5e7eb',
-            minWidth: 200,
-          },
-        }}
-      >
-        <Box sx={{ p: 1 }}>
-          <Typography variant="subtitle2" sx={{ px: 2, py: 1, fontWeight: 600, color: '#374151' }}>
-            选择要添加的节点
-          </Typography>
-          
-          {Object.entries(NODE_CATEGORIES).map(([categoryKey, category]) => {
-            const categoryNodes = Object.entries(DIFY_NODE_TYPES).filter(([_, nodeType]) => 
-              nodeType.category === categoryKey
-            );
-            
-            return (
-              <Box key={categoryKey} sx={{ mb: 1 }}>
-                <Typography 
-                  variant="caption" 
-                  sx={{ 
-                    px: 2, 
-                    py: 0.5, 
-                    display: 'block',
-                    color: '#6b7280',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  {category.icon} {category.label}
-                </Typography>
-                
-                {categoryNodes.slice(0, 2).map(([nodeKey, nodeType]) => (
-                  <MenuItem
-                    key={nodeKey}
-                    onClick={() => handleAddNodeFromMenu(nodeType.type)}
-                    sx={{
-                      py: 1,
-                      px: 2,
-                      borderRadius: '8px',
-                      mx: 1,
-                      '&:hover': {
-                        backgroundColor: alpha(nodeType.color, 0.1),
-                      },
-                    }}
-                  >
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, width: '100%' }}>
-                      <Box
-                        sx={{
-                          width: 20,
-                          height: 20,
-                          borderRadius: '4px',
-                          backgroundColor: nodeType.color,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          color: 'white',
-                        }}
-                      >
-                        {nodeType.icon}
-                      </Box>
-                      <Box sx={{ flex: 1 }}>
-                        <Typography sx={{ fontSize: '13px', fontWeight: 500 }}>
-                          {nodeType.label}
-                        </Typography>
-                        <Typography sx={{ fontSize: '11px', color: '#6b7280' }}>
-                          {nodeType.description}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  </MenuItem>
-                ))}
-              </Box>
-            );
-          })}
-        </Box>
-      </Menu>
+
     </Box>
   );
 };
