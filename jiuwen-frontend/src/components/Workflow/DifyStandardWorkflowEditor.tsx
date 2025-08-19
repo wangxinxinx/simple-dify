@@ -1571,6 +1571,10 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               onDragOver={onDragOver}
               onNodeClick={onNodeClick}
               onNodeDoubleClick={onNodeDoubleClick}
+              onPaneClick={() => {
+                setSelectedNode(null);
+                setConfigPanelOpen(false);
+              }}
               onConnectStart={() => setIsConnecting(true)}
               onConnectEnd={() => setIsConnecting(false)}
               nodeTypes={nodeTypes}
