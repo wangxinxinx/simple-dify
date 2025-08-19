@@ -217,13 +217,24 @@ const AgentDevelopment: React.FC = () => {
     <Box sx={{ height: 'calc(100vh - 120px)', display: 'flex', flexDirection: 'column' }}>
       {/* 页面头部 */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#1976d2' }}>
+        <Typography variant="h4" sx={{ fontWeight: 600, color: '#1e293b', letterSpacing: '-0.02em' }}>
           智能体开发与测试
         </Typography>
         <Button
           variant="contained"
           startIcon={<AddIcon />}
           onClick={handleCreateAgent}
+          sx={{
+            background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)',
+            color: 'white',
+            fontWeight: 600,
+            borderRadius: '8px',
+            textTransform: 'none',
+            '&:hover': {
+              background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
+              boxShadow: '0 4px 12px rgba(30, 41, 59, 0.3)',
+            },
+          }}
         >
           创建智能体
         </Button>
@@ -287,16 +298,26 @@ const AgentDevelopment: React.FC = () => {
               <Box sx={{ p: 2, pt: 0, display: 'flex', gap: 1, justifyContent: 'space-between' }}>
                 <Box sx={{ display: 'flex', gap: 1 }}>
                   <IconButton
-                    color="primary"
                     onClick={() => toggleAgentStatus(agent.id)}
                     size="small"
+                    sx={{
+                      color: agent.status === 'running' ? '#dc2626' : '#059669',
+                      '&:hover': {
+                        backgroundColor: agent.status === 'running' ? 'rgba(220, 38, 38, 0.08)' : 'rgba(5, 150, 105, 0.08)',
+                      },
+                    }}
                   >
                     {agent.status === 'running' ? <StopIcon /> : <PlayIcon />}
                   </IconButton>
                   <IconButton
-                    color="primary"
                     onClick={() => handleEditAgent(agent)}
                     size="small"
+                    sx={{
+                      color: '#1e293b',
+                      '&:hover': {
+                        backgroundColor: 'rgba(30, 41, 59, 0.08)',
+                      },
+                    }}
                   >
                     <EditIcon />
                   </IconButton>
@@ -314,6 +335,25 @@ const AgentDevelopment: React.FC = () => {
                   onClick={() => setSelectedAgentForChat(agent)}
                   startIcon={<TestIcon />}
                   disabled={agent.status !== 'running'}
+                  sx={{
+                    ...(selectedAgentForChat?.id === agent.id ? {
+                      background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)',
+                      color: 'white',
+                      borderColor: '#1e293b',
+                      '&:hover': {
+                        background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
+                      },
+                    } : {
+                      borderColor: '#e2e8f0',
+                      color: '#334155',
+                      '&:hover': {
+                        borderColor: '#1e293b',
+                        backgroundColor: 'rgba(30, 41, 59, 0.04)',
+                      },
+                    }),
+                    textTransform: 'none',
+                    fontWeight: 500,
+                  }}
                 >
                   {selectedAgentForChat?.id === agent.id ? '测试中' : '测试'}
                 </Button>
@@ -476,7 +516,15 @@ const AgentDevelopment: React.FC = () => {
                       } 
                     });
                   }}
-                  sx={{ whiteSpace: 'nowrap' }}
+                  sx={{ 
+                    whiteSpace: 'nowrap',
+                    borderColor: '#e2e8f0',
+                    color: '#334155',
+                    '&:hover': {
+                      borderColor: '#1e293b',
+                      backgroundColor: 'rgba(30, 41, 59, 0.04)',
+                    },
+                  }}
                 >
                   新建工作流
                 </Button>
@@ -511,7 +559,7 @@ const AgentDevelopment: React.FC = () => {
                                   width: 40,
                                   height: 40,
                                   borderRadius: '50%',
-                                  backgroundColor: workflow.status === 'active' ? '#4caf50' : '#ff9800',
+                                  backgroundColor: workflow.status === 'active' ? '#059669' : '#d97706',
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
@@ -532,9 +580,13 @@ const AgentDevelopment: React.FC = () => {
                             <Box sx={{ textAlign: 'right' }}>
                               <Chip
                                 label={workflow.status === 'active' ? '活跃' : '草稿'}
-                                color={workflow.status === 'active' ? 'success' : 'warning'}
                                 size="small"
-                                sx={{ mb: 0.5 }}
+                                sx={{ 
+                                  mb: 0.5,
+                                  backgroundColor: workflow.status === 'active' ? '#059669' : '#d97706',
+                                  color: 'white',
+                                  fontWeight: 500,
+                                }}
                               />
                               <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
                                 {workflow.nodeCount} 个节点
@@ -563,8 +615,30 @@ const AgentDevelopment: React.FC = () => {
           </Paper>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOpen(false)}>取消</Button>
-          <Button onClick={handleSaveAgent} variant="contained">
+          <Button 
+            onClick={() => setOpen(false)}
+            sx={{
+              color: '#64748b',
+              '&:hover': {
+                backgroundColor: 'rgba(100, 116, 139, 0.08)',
+              },
+            }}
+          >
+            取消
+          </Button>
+          <Button 
+            onClick={handleSaveAgent} 
+            variant="contained"
+            sx={{
+              background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)',
+              color: 'white',
+              fontWeight: 600,
+              textTransform: 'none',
+              '&:hover': {
+                background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
+              },
+            }}
+          >
             {editingAgent ? '更新' : '创建'}
           </Button>
         </DialogActions>

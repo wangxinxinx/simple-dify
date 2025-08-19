@@ -240,7 +240,7 @@ const AgentConfigEditor: React.FC<AgentConfigEditorProps> = ({
         {/* 头部 */}
         <Box
           sx={{
-            background: 'linear-gradient(135deg, #2196F3 0%, #21CBF3 100%)',
+            background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)',
             color: 'white',
             p: 3,
             display: 'flex',
