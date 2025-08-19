@@ -674,19 +674,19 @@ const DifyStandardEdge = React.memo(({
         </style>
         <marker
           id={`arrowhead-${id}`}
-          markerWidth="12"
-          markerHeight="10"
-          refX="10"
-          refY="5"
+          markerWidth="8"
+          markerHeight="6"
+          refX="7"
+          refY="3"
           orient="auto"
           markerUnits="strokeWidth"
         >
-          {/* 简洁大开口大于号设计 */}
+          {/* 适中大小的大开口大于号 */}
           <path
-            d="M2,1 L10,5 L2,9"
+            d="M1,0.5 L7,3 L1,5.5"
             fill="none"
             stroke={getEdgeColor()}
-            strokeWidth="2"
+            strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -696,17 +696,17 @@ const DifyStandardEdge = React.memo(({
         {data?.status === 'success' && (
           <marker
             id={`arrowhead-success-${id}`}
-            markerWidth="12"
-            markerHeight="10"
-            refX="10"
-            refY="5"
+            markerWidth="8"
+            markerHeight="6"
+            refX="7"
+            refY="3"
             orient="auto"
           >
             <path
-              d="M2,1 L10,5 L2,9"
+              d="M1,0.5 L7,3 L1,5.5"
               fill="none"
               stroke="#059669"
-              strokeWidth="2"
+              strokeWidth="1.5"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -716,17 +716,17 @@ const DifyStandardEdge = React.memo(({
         {data?.status === 'error' && (
           <marker
             id={`arrowhead-error-${id}`}
-            markerWidth="12"
-            markerHeight="10"
-            refX="10"
-            refY="5"
+            markerWidth="8"
+            markerHeight="6"
+            refX="7"
+            refY="3"
             orient="auto"
           >
             <path
-              d="M2,1 L10,5 L2,9"
+              d="M1,0.5 L7,3 L1,5.5"
               fill="none"
               stroke="#dc2626"
-              strokeWidth="2"
+              strokeWidth="1.5"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -1093,46 +1093,65 @@ const DifyStandardWorkflowEditor: React.FC = () => {
       });
     }
     
-    // 智能布局位置计算
-    const layerSpacing = 280; // 层间距
-    const nodeSpacing = 100;  // 节点间距
-    const startX = 150;
-    const startY = 150;
+    // 直线优化布局算法
+    const layerSpacing = 300; // 增加层间距，让连线更直
+    const nodeSpacing = 120;  // 增加节点间距
+    const startX = 200;
+    const startY = 200;
+    
+    // 分析连接关系，优化节点在层内的排列顺序
+    const optimizeLayerOrder = (layerNodes: string[], layer: number) => {
+      if (layerNodes.length <= 1) return layerNodes;
+      
+      // 获取前一层的节点位置信息
+      const prevLayerNodes = layers[layer - 1] || [];
+      if (prevLayerNodes.length === 0) return layerNodes;
+      
+      // 根据连接关系排序，让连线尽量直
+      const sortedNodes = [...layerNodes].sort((a, b) => {
+        const aConnections = edges.filter(e => e.target === a).map(e => e.source);
+        const bConnections = edges.filter(e => e.target === b).map(e => e.source);
+        
+        const aAvgPos = aConnections.length > 0 
+          ? aConnections.reduce((sum, sourceId) => {
+              const sourceIndex = prevLayerNodes.indexOf(sourceId);
+              return sum + (sourceIndex >= 0 ? sourceIndex : 0);
+            }, 0) / aConnections.length
+          : 0;
+          
+        const bAvgPos = bConnections.length > 0
+          ? bConnections.reduce((sum, sourceId) => {
+              const sourceIndex = prevLayerNodes.indexOf(sourceId);
+              return sum + (sourceIndex >= 0 ? sourceIndex : 0);
+            }, 0) / bConnections.length
+          : 0;
+        
+        return aAvgPos - bAvgPos;
+      });
+      
+      return sortedNodes;
+    };
+    
+    // 优化每层的节点顺序
+    const optimizedLayers = layers.map((layerNodes, layerIndex) => 
+      optimizeLayerOrder(layerNodes, layerIndex)
+    );
     
     const newNodes = nodes.map(node => {
       const layer = nodeToLayer.get(node.id) || 0;
-      const layerNodes = layers[layer] || [];
+      const layerNodes = optimizedLayers[layer] || [];
       const indexInLayer = layerNodes.indexOf(node.id);
       
-      // 智能垂直分布 - 考虑分支结构
+      // 垂直居中分布
       const layerHeight = (layerNodes.length - 1) * nodeSpacing;
-      let layerStartY = startY;
+      const layerStartY = startY - layerHeight / 2;
       
-      // 如果是多分支层，增加间距
-      if (layerNodes.length > 3) {
-        layerStartY = startY - layerHeight / 2;
-      } else if (layerNodes.length > 1) {
-        layerStartY = startY - layerHeight / 2;
-      }
-      
-      // 特殊节点类型的位置调整
-      const nodeType = node.data.type;
-      let yOffset = 0;
-      
-      // If/Else节点稍微向上偏移
-      if (nodeType === 'if-else') {
-        yOffset = -20;
-      }
-      // End节点稍微向下偏移
-      else if (nodeType === 'end') {
-        yOffset = 20;
-      }
-      
+      // 移除特殊偏移，保持严格对齐让连线更直
       return {
         ...node,
         position: {
           x: startX + layer * layerSpacing,
-          y: layerStartY + indexInLayer * nodeSpacing + yOffset,
+          y: layerStartY + indexInLayer * nodeSpacing,
         },
       };
     });
