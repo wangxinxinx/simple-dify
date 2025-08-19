@@ -674,32 +674,19 @@ const DifyStandardEdge = React.memo(({
         </style>
         <marker
           id={`arrowhead-${id}`}
-          markerWidth="10"
-          markerHeight="8"
-          refX="8"
-          refY="4"
+          markerWidth="12"
+          markerHeight="10"
+          refX="10"
+          refY="5"
           orient="auto"
           markerUnits="strokeWidth"
         >
-          {/* 现代化大开口箭头设计 */}
+          {/* 简洁大开口大于号设计 */}
           <path
-            d="M1,0.5 L8,4 L1,7.5"
+            d="M2,1 L10,5 L2,9"
             fill="none"
             stroke={getEdgeColor()}
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            style={{ 
-              transition: 'stroke 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-              filter: 'drop-shadow(0 1px 3px rgba(0, 0, 0, 0.15))',
-            }}
-          />
-          {/* 内部高光效果 - 更明显的高光 */}
-          <path
-            d="M2.5,1.5 L7,4 L2.5,6.5"
-            fill="none"
-            stroke="rgba(255, 255, 255, 0.4)"
-            strokeWidth="0.8"
+            strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -709,29 +696,19 @@ const DifyStandardEdge = React.memo(({
         {data?.status === 'success' && (
           <marker
             id={`arrowhead-success-${id}`}
-            markerWidth="10"
-            markerHeight="8"
-            refX="8"
-            refY="4"
+            markerWidth="12"
+            markerHeight="10"
+            refX="10"
+            refY="5"
             orient="auto"
           >
             <path
-              d="M1,0.5 L8,4 L1,7.5"
+              d="M2,1 L10,5 L2,9"
               fill="none"
               stroke="#059669"
-              strokeWidth="2.5"
+              strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
-              style={{ 
-                filter: 'drop-shadow(0 1px 3px rgba(5, 150, 105, 0.4))',
-              }}
-            />
-            <path
-              d="M2.5,1.5 L7,4 L2.5,6.5"
-              fill="none"
-              stroke="rgba(255, 255, 255, 0.5)"
-              strokeWidth="0.8"
-              strokeLinecap="round"
             />
           </marker>
         )}
@@ -739,34 +716,20 @@ const DifyStandardEdge = React.memo(({
         {data?.status === 'error' && (
           <marker
             id={`arrowhead-error-${id}`}
-            markerWidth="14"
+            markerWidth="12"
             markerHeight="10"
-            refX="12"
+            refX="10"
             refY="5"
             orient="auto"
           >
             <path
-              d="M0,0 L0,10 L14,5 z"
-              fill="#ef4444"
-              stroke="#ffffff"
-              strokeWidth="1"
+              d="M2,1 L10,5 L2,9"
+              fill="none"
+              stroke="#dc2626"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
-            <circle
-              cx="7"
-              cy="5"
-              r="2"
-              fill="#ffffff"
-            />
-            <text
-              x="7"
-              y="7"
-              textAnchor="middle"
-              fontSize="8"
-              fill="#ef4444"
-              fontWeight="bold"
-            >
-              !
-            </text>
           </marker>
         )}
       </defs>
@@ -1813,7 +1776,14 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               translateExtent={undefined}
               edgeUpdaterRadius={10}
               connectionRadius={20}
-              style={{ backgroundColor: '#f8fafc' }}
+              style={{ 
+                backgroundColor: '#f8fafc',
+                backgroundImage: `
+                  radial-gradient(circle at 25% 25%, rgba(30, 41, 59, 0.03) 0%, transparent 50%),
+                  radial-gradient(circle at 75% 75%, rgba(100, 116, 139, 0.03) 0%, transparent 50%),
+                  linear-gradient(135deg, rgba(241, 245, 249, 0.5) 0%, rgba(248, 250, 252, 0.5) 100%)
+                `,
+              }}
               connectionLineStyle={{
                 stroke: '#1e293b',
                 strokeWidth: 2,
