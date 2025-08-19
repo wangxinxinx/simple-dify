@@ -1550,7 +1550,12 @@ const DifyStandardWorkflowEditor: React.FC = () => {
         />
 
         {/* 中央画布 */}
-        <Box sx={{ flex: 1, position: 'relative' }}>
+        <Box sx={{ 
+          flex: 1, 
+          position: 'relative',
+          marginRight: configPanelOpen ? '320px' : '0',
+          transition: 'margin-right 0.3s ease-in-out',
+        }}>
           <ReactFlowProvider>
             <ReactFlow
               nodes={nodes}
@@ -1610,19 +1615,21 @@ const DifyStandardWorkflowEditor: React.FC = () => {
           </ReactFlowProvider>
         </Box>
 
-        {/* 右侧配置面板 */}
-        <Drawer
-          anchor="right"
-          open={configPanelOpen}
-          onClose={() => setConfigPanelOpen(false)}
-          variant="persistent"
+        {/* 右侧配置面板 - 固定位置不遮挡画布 */}
+        <Box
           sx={{
-            '& .MuiDrawer-paper': {
-              width: 400,
-              position: 'relative',
-              border: 'none',
-              borderLeft: '1px solid #e2e8f0',
-            },
+            position: 'fixed',
+            top: 64, // AppBar高度
+            right: 0,
+            width: '320px',
+            height: 'calc(100vh - 64px)',
+            backgroundColor: '#ffffff',
+            borderLeft: '1px solid #e2e8f0',
+            boxShadow: '-2px 0 8px rgba(0, 0, 0, 0.1)',
+            transform: configPanelOpen ? 'translateX(0)' : 'translateX(100%)',
+            transition: 'transform 0.3s ease-in-out',
+            zIndex: 1200,
+            overflow: 'auto',
           }}
         >
           <Box sx={{ p: 3 }}>
@@ -1646,7 +1653,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               </Box>
             )}
           </Box>
-        </Drawer>
+        </Box>
       </Box>
     </Box>
   );
