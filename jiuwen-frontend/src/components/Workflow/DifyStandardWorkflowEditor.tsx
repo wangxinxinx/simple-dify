@@ -1748,26 +1748,18 @@ const DifyStandardWorkflowEditor: React.FC = () => {
 
   return (
     <Box sx={{ 
-      height: '100vh', 
-      width: '100vw',
+      height: '100%',
       display: 'flex', 
       flexDirection: 'column',
-      overflow: 'hidden', // 禁止滚动
-      position: 'fixed',
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
+      overflow: 'hidden',
     }}>
-      {/* 增强的顶部工具栏 */}
-      <AppBar 
-        position="static" 
+      {/* 工作流工具栏 - 普通Paper组件 */}
+      <Paper 
         elevation={0}
         sx={{
           backgroundColor: '#ffffff',
-          borderBottom: '1px solid #e5e7eb',
-          color: '#1f2937',
-          height: 64,
+          borderBottom: '1px solid #e2e8f0',
+          borderRadius: 0,
         }}
       >
         <Toolbar sx={{ minHeight: '64px !important', px: 3 }}>
@@ -1933,7 +1925,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
             </Tooltip>
           </Box>
         </Toolbar>
-      </AppBar>
+      </Paper>
 
       {/* 主体区域 - 占满剩余屏幕空间 */}
       <Box sx={{ 
