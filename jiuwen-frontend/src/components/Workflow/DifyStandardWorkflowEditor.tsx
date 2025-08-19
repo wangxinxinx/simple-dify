@@ -1942,7 +1942,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
                 display: { xs: 'none', md: 'block' }
               }}
             >
-              空格+拖动移动画布 | 滚轮缩放
+              左键/中键拖动画布 | 滚轮缩放
             </Typography>
 
             {/* 设置按钮 */}
@@ -2004,8 +2004,8 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               nodesDraggable={true}
               nodesConnectable={true}
               elementsSelectable={true}
-              panOnDrag={[1]}
-              panActivationKeyCode="Space"
+              panOnDrag={[1, 2]}
+              panActivationKeyCode={null}
               selectionOnDrag={false}
               selectionKeyCode={null}
               multiSelectionKeyCode={null}
