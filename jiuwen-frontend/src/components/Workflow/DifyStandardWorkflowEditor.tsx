@@ -674,19 +674,19 @@ const DifyStandardEdge = React.memo(({
         </style>
         <marker
           id={`arrowhead-${id}`}
-          markerWidth="8"
-          markerHeight="6"
-          refX="7"
-          refY="3"
+          markerWidth="6"
+          markerHeight="4"
+          refX="5"
+          refY="2"
           orient="auto"
           markerUnits="strokeWidth"
         >
-          {/* 适中大小的大开口大于号 */}
+          {/* 小巧的大开口大于号 */}
           <path
-            d="M1,0.5 L7,3 L1,5.5"
+            d="M1,0.5 L5,2 L1,3.5"
             fill="none"
             stroke={getEdgeColor()}
-            strokeWidth="1.5"
+            strokeWidth="1.2"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -696,17 +696,17 @@ const DifyStandardEdge = React.memo(({
         {data?.status === 'success' && (
           <marker
             id={`arrowhead-success-${id}`}
-            markerWidth="8"
-            markerHeight="6"
-            refX="7"
-            refY="3"
+            markerWidth="6"
+            markerHeight="4"
+            refX="5"
+            refY="2"
             orient="auto"
           >
             <path
-              d="M1,0.5 L7,3 L1,5.5"
+              d="M1,0.5 L5,2 L1,3.5"
               fill="none"
               stroke="#059669"
-              strokeWidth="1.5"
+              strokeWidth="1.2"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -716,17 +716,17 @@ const DifyStandardEdge = React.memo(({
         {data?.status === 'error' && (
           <marker
             id={`arrowhead-error-${id}`}
-            markerWidth="8"
-            markerHeight="6"
-            refX="7"
-            refY="3"
+            markerWidth="6"
+            markerHeight="4"
+            refX="5"
+            refY="2"
             orient="auto"
           >
             <path
-              d="M1,0.5 L7,3 L1,5.5"
+              d="M1,0.5 L5,2 L1,3.5"
               fill="none"
               stroke="#dc2626"
-              strokeWidth="1.5"
+              strokeWidth="1.2"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -1796,12 +1796,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               edgeUpdaterRadius={10}
               connectionRadius={20}
               style={{ 
-                backgroundColor: '#f8fafc',
-                backgroundImage: `
-                  radial-gradient(circle at 25% 25%, rgba(30, 41, 59, 0.03) 0%, transparent 50%),
-                  radial-gradient(circle at 75% 75%, rgba(100, 116, 139, 0.03) 0%, transparent 50%),
-                  linear-gradient(135deg, rgba(241, 245, 249, 0.5) 0%, rgba(248, 250, 252, 0.5) 100%)
-                `,
+                backgroundColor: '#f1f5f9',
               }}
               connectionLineStyle={{
                 stroke: '#1e293b',
@@ -1809,14 +1804,14 @@ const DifyStandardWorkflowEditor: React.FC = () => {
                 strokeDasharray: '5,5',
               }}
             >
-              {layoutConfig.showGrid && (
-                <Background 
-                  color="#e2e8f0" 
-                  gap={24} 
-                  size={1}
-                  style={{ opacity: 0.5 }}
-                />
-              )}
+              {/* 默认显示淡色网格点 */}
+              <Background 
+                color="#cbd5e1" 
+                gap={32} 
+                size={1.5}
+                style={{ opacity: 0.3 }}
+                variant="dots"
+              />
               
               <Controls 
                 style={{
