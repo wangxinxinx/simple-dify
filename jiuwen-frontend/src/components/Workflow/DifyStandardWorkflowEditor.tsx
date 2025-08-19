@@ -1288,11 +1288,11 @@ const DifyStandardWorkflowEditor: React.FC = () => {
       });
     }
     
-    // 直线优化布局算法
-    const layerSpacing = 300; // 增加层间距，让连线更直
-    const nodeSpacing = 120;  // 增加节点间距
-    const startX = 200;
-    const startY = 200;
+    // 防遮挡布局算法 - 确保节点不遮挡连线
+    const layerSpacing = 350; // 增加层间距，防止节点遮挡连线
+    const nodeSpacing = 150;  // 增加节点间距，避免连线穿过节点
+    const startX = 250;
+    const startY = 250;
     
     // 分析连接关系，优化节点在层内的排列顺序
     const optimizeLayerOrder = (layerNodes: string[], layer: number) => {
@@ -1337,16 +1337,30 @@ const DifyStandardWorkflowEditor: React.FC = () => {
       const layerNodes = optimizedLayers[layer] || [];
       const indexInLayer = layerNodes.indexOf(node.id);
       
-      // 垂直居中分布
+      // 智能垂直分布 - 考虑连线路径
       const layerHeight = (layerNodes.length - 1) * nodeSpacing;
-      const layerStartY = startY - layerHeight / 2;
+      let layerStartY = startY - layerHeight / 2;
       
-      // 移除特殊偏移，保持严格对齐让连线更直
+      // 如果该层有多个节点，增加额外间距避免连线穿过
+      if (layerNodes.length > 2) {
+        const extraSpacing = 50; // 额外间距
+        layerStartY = startY - (layerHeight + extraSpacing * (layerNodes.length - 1)) / 2;
+      }
+      
+      // 计算该节点的Y位置，考虑连线避让
+      let nodeY = layerStartY + indexInLayer * nodeSpacing;
+      
+      // 如果有多个输入连线，稍微调整位置避免连线重叠
+      const inputConnections = edges.filter(e => e.target === node.id);
+      if (inputConnections.length > 1) {
+        nodeY += (indexInLayer % 2) * 30; // 交错排列
+      }
+      
       return {
         ...node,
         position: {
           x: startX + layer * layerSpacing,
-          y: layerStartY + indexInLayer * nodeSpacing,
+          y: nodeY,
         },
       };
     });
