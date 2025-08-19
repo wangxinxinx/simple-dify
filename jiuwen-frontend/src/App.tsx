@@ -13,6 +13,8 @@ import Login from './pages/Login';
 import ProtectedRoute from './components/Auth/ProtectedRoute';
 import { AuthProvider } from './contexts/AuthContext';
 import './App.css';
+import PromptDevelopment from './pages/PromptDevelopment';
+import PromptWorkbench from './pages/PromptWorkbench';
 
 const theme = createTheme({
   palette: {
@@ -137,6 +139,8 @@ function App() {
                     <Route path="/settings" element={<Settings />} />
                     <Route path="/chat" element={<ChatTest />} />
                     <Route path="/templates" element={<Templates />} />
+                    <Route path="/prompt" element={<PromptDevelopment />} />
+                    <Route path="/prompt/:id" element={<PromptWorkbench />} />
                   </Routes>
                 </Layout>
               </ProtectedRoute>

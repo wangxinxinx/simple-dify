@@ -49,6 +49,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     { text: '智能体开发', icon: <AgentIcon />, path: '/agents' },
     { text: '工作流编排', icon: <WorkflowIcon />, path: '/workflows' },
     { text: '聊天测试', icon: <ChatIcon />, path: '/chat' },
+    { text: 'Prompt开发', icon: <TemplateIcon />, path: '/prompt' },
     { text: '模板中心', icon: <TemplateIcon />, path: '/templates' },
     { text: '设置', icon: <SettingsIcon />, path: '/settings' },
   ];
