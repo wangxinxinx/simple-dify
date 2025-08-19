@@ -2023,7 +2023,18 @@ const DifyStandardWorkflowEditor: React.FC = () => {
                 variant="dots"
               />
               
-
+              {/* ReactFlow原生控制器 */}
+              <Controls 
+                style={{
+                  background: '#ffffff',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '8px',
+                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+                }}
+                showZoom={true}
+                showFitView={true}
+                showInteractive={false}
+              />
               
               {layoutConfig.showMiniMap && (
                 <MiniMap 
@@ -2041,8 +2052,8 @@ const DifyStandardWorkflowEditor: React.FC = () => {
             </ReactFlow>
           </ReactFlowProvider>
           
-          {/* 综合控制面板 - 常驻右下角 */}
-          <IntegratedControlPanel />
+          {/* 简洁缩放显示 - 常驻右下角 */}
+          <ZoomDisplay />
         </Box>
 
         {/* 右侧配置面板 - 固定位置不遮挡画布 */}
