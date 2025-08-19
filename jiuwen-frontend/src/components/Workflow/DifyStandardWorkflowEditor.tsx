@@ -1932,18 +1932,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               </Tooltip>
             </ButtonGroup>
 
-            {/* 操作提示 */}
-            <Typography 
-              variant="caption" 
-              sx={{ 
-                color: '#94a3b8', 
-                fontSize: '11px',
-                mr: 2,
-                display: { xs: 'none', md: 'block' }
-              }}
-            >
-              左键/中键拖动画布 | 滚轮缩放
-            </Typography>
+
 
             {/* 设置按钮 */}
             <Tooltip title="设置">
@@ -2004,11 +1993,12 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               nodesDraggable={true}
               nodesConnectable={true}
               elementsSelectable={true}
-              panOnDrag={[1, 2]}
+              panOnDrag={[2]}
               panActivationKeyCode={null}
               selectionOnDrag={false}
               selectionKeyCode={null}
               multiSelectionKeyCode={null}
+              onlyRenderVisibleElements={false}
               zoomOnScroll={true}
               zoomOnPinch={true}
               zoomOnDoubleClick={false}
