@@ -1048,6 +1048,112 @@ const DifyStandardWorkflowEditor: React.FC = () => {
       setEdges(edges => [...edges]);
     }
   }, [defaultOnNodesChange, setEdges]);
+  
+  // 自动布局算法
+  const autoLayout = useCallback(() => {
+    if (nodes.length === 0) return;
+    
+    // 分析节点连接关系，构建层级结构
+    const nodeMap = new Map(nodes.map(node => [node.id, node]));
+    const incomingEdges = new Map<string, string[]>();
+    const outgoingEdges = new Map<string, string[]>();
+    
+    // 构建连接关系图
+    edges.forEach(edge => {
+      if (!incomingEdges.has(edge.target)) {
+        incomingEdges.set(edge.target, []);
+      }
+      if (!outgoingEdges.has(edge.source)) {
+        outgoingEdges.set(edge.source, []);
+      }
+      incomingEdges.get(edge.target)!.push(edge.source);
+      outgoingEdges.get(edge.source)!.push(edge.target);
+    });
+    
+    // 找到起始节点（没有输入的节点）
+    const startNodes = nodes.filter(node => !incomingEdges.has(node.id) || incomingEdges.get(node.id)!.length === 0);
+    
+    // 层级布局算法
+    const layers: string[][] = [];
+    const visited = new Set<string>();
+    const nodeToLayer = new Map<string, number>();
+    
+    // BFS遍历构建层级
+    const queue = startNodes.map(node => ({ id: node.id, layer: 0 }));
+    
+    while (queue.length > 0) {
+      const { id, layer } = queue.shift()!;
+      
+      if (visited.has(id)) continue;
+      visited.add(id);
+      
+      if (!layers[layer]) layers[layer] = [];
+      layers[layer].push(id);
+      nodeToLayer.set(id, layer);
+      
+      // 添加子节点到下一层
+      const children = outgoingEdges.get(id) || [];
+      children.forEach(childId => {
+        if (!visited.has(childId)) {
+          queue.push({ id: childId, layer: layer + 1 });
+        }
+      });
+    }
+    
+    // 智能布局位置计算
+    const layerSpacing = 280; // 层间距
+    const nodeSpacing = 100;  // 节点间距
+    const startX = 150;
+    const startY = 150;
+    
+    const newNodes = nodes.map(node => {
+      const layer = nodeToLayer.get(node.id) || 0;
+      const layerNodes = layers[layer] || [];
+      const indexInLayer = layerNodes.indexOf(node.id);
+      
+      // 智能垂直分布 - 考虑分支结构
+      const layerHeight = (layerNodes.length - 1) * nodeSpacing;
+      let layerStartY = startY;
+      
+      // 如果是多分支层，增加间距
+      if (layerNodes.length > 3) {
+        layerStartY = startY - layerHeight / 2;
+      } else if (layerNodes.length > 1) {
+        layerStartY = startY - layerHeight / 2;
+      }
+      
+      // 特殊节点类型的位置调整
+      const nodeType = node.data.type;
+      let yOffset = 0;
+      
+      // If/Else节点稍微向上偏移
+      if (nodeType === 'if-else') {
+        yOffset = -20;
+      }
+      // End节点稍微向下偏移
+      else if (nodeType === 'end') {
+        yOffset = 20;
+      }
+      
+      return {
+        ...node,
+        position: {
+          x: startX + layer * layerSpacing,
+          y: layerStartY + indexInLayer * nodeSpacing + yOffset,
+        },
+      };
+    });
+    
+    // 添加布局动画效果
+    setNodes(newNodes);
+    
+    // 自动适应视图
+    setTimeout(() => {
+      // 这里可以添加fitView调用，但需要ReactFlow实例
+      console.log('自动布局完成，共', layers.length, '层，', nodes.length, '个节点');
+    }, 100);
+  }, [nodes, edges, setNodes]);
+  
   const [selectedNode, setSelectedNode] = useState<Node | null>(null);
   const [configPanelOpen, setConfigPanelOpen] = useState(false);
   const [leftPanelCollapsed, setLeftPanelCollapsed] = useState(false);
@@ -1571,7 +1677,15 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               <Tooltip title="自动布局">
                 <Button
                   startIcon={<AutoIcon />}
-                  sx={{ minWidth: 'auto', px: 1.5 }}
+                  onClick={autoLayout}
+                  sx={{ 
+                    minWidth: 'auto', 
+                    px: 1.5,
+                    color: '#1e293b',
+                    '&:hover': {
+                      backgroundColor: 'rgba(30, 41, 59, 0.08)',
+                    },
+                  }}
                 />
               </Tooltip>
               <Tooltip title="分享工作流">
@@ -1635,10 +1749,13 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               nodesDraggable={true}
               nodesConnectable={true}
               elementsSelectable={true}
-              panOnDrag={true}
+              panOnDrag={[1, 2]}
               zoomOnScroll={true}
               zoomOnPinch={true}
+              zoomOnDoubleClick={true}
               preventScrolling={false}
+              panOnScrollMode="free"
+              panOnScrollSpeed={0.5}
               nodeOrigin={[0.5, 0.5]}
               minZoom={0.1}
               maxZoom={2}
