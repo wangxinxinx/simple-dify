@@ -493,39 +493,28 @@ const DifyStandardEdge = ({
   const [isHovered, setIsHovered] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
   
-  // 智能路径计算 - 根据节点位置优化连接线形状
+  // 优化的路径计算 - 提升性能和实时性
   const calculatePath = () => {
     const dx = targetX - sourceX;
     const dy = targetY - sourceY;
-    const distance = Math.sqrt(dx * dx + dy * dy);
     
-    // 根据距离调整控制点
-    const controlOffset = Math.min(distance * 0.3, 100);
+    // 简化的控制点计算，提升性能
+    const controlOffset = Math.max(Math.abs(dx) * 0.5, 50);
     
-    // 水平连接优化
-    if (Math.abs(dy) < 50) {
-      return `M${sourceX},${sourceY}C${sourceX + controlOffset},${sourceY} ${targetX - controlOffset},${targetY} ${targetX},${targetY}`;
-    }
-    
-    // 垂直连接优化
-    if (Math.abs(dx) < 50) {
-      return `M${sourceX},${sourceY}C${sourceX},${sourceY + controlOffset} ${targetX},${targetY - controlOffset} ${targetX},${targetY}`;
-    }
-    
-    // 标准贝塞尔曲线
+    // 使用固定的贝塞尔曲线，减少计算复杂度
     return `M${sourceX},${sourceY}C${sourceX + controlOffset},${sourceY} ${targetX - controlOffset},${targetY} ${targetX},${targetY}`;
   };
 
-  const path = calculatePath();
+  const path = useMemo(() => calculatePath(), [sourceX, sourceY, targetX, targetY]);
   
-  // 连接状态颜色
+  // 连接状态颜色 - 商务风格
   const getEdgeColor = () => {
-    if (data?.status === 'success') return '#10b981';
-    if (data?.status === 'error') return '#ef4444';
-    if (data?.status === 'running') return '#f59e0b';
-    if (selected) return '#3b82f6';
-    if (isHovered) return '#6b7280';
-    return style?.stroke || '#94a3b8';
+    if (data?.status === 'success') return '#059669';
+    if (data?.status === 'error') return '#dc2626';
+    if (data?.status === 'running') return '#d97706';
+    if (selected) return '#1e293b';
+    if (isHovered) return '#475569';
+    return style?.stroke || '#64748b';
   };
 
   const getEdgeWidth = () => {
@@ -685,43 +674,64 @@ const DifyStandardEdge = ({
         </style>
         <marker
           id={`arrowhead-${id}`}
-          markerWidth="6"
-          markerHeight="4"
-          refX="5"
-          refY="2"
+          markerWidth="8"
+          markerHeight="6"
+          refX="7"
+          refY="3"
           orient="auto"
           markerUnits="strokeWidth"
         >
+          {/* 现代化双线箭头设计 */}
           <path
-            d="M0,0 L6,2 L0,4"
+            d="M1,1 L7,3 L1,5"
             fill="none"
             stroke={getEdgeColor()}
-            strokeWidth="1.5"
+            strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
             style={{ 
               transition: 'stroke 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+              filter: 'drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1))',
             }}
+          />
+          {/* 内部高光效果 */}
+          <path
+            d="M2,2 L6,3 L2,4"
+            fill="none"
+            stroke="rgba(255, 255, 255, 0.3)"
+            strokeWidth="0.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </marker>
         
-        {/* 特殊状态的箭头 - 统一 > 样式 */}
+        {/* 特殊状态的箭头 - 现代化样式 */}
         {data?.status === 'success' && (
           <marker
             id={`arrowhead-success-${id}`}
-            markerWidth="6"
-            markerHeight="4"
-            refX="5"
-            refY="2"
+            markerWidth="8"
+            markerHeight="6"
+            refX="7"
+            refY="3"
             orient="auto"
           >
             <path
-              d="M0,0 L6,2 L0,4"
+              d="M1,1 L7,3 L1,5"
               fill="none"
               stroke="#059669"
-              strokeWidth="1.5"
+              strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
+              style={{ 
+                filter: 'drop-shadow(0 1px 2px rgba(5, 150, 105, 0.3))',
+              }}
+            />
+            <path
+              d="M2,2 L6,3 L2,4"
+              fill="none"
+              stroke="rgba(255, 255, 255, 0.4)"
+              strokeWidth="0.5"
+              strokeLinecap="round"
             />
           </marker>
         )}
@@ -1582,9 +1592,26 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               nodeTypes={nodeTypes}
               edgeTypes={edgeTypes}
               fitView
+              attributionPosition="bottom-left"
+              proOptions={{ hideAttribution: true }}
+              elevateEdgesOnSelect={true}
+              selectNodesOnDrag={false}
+              nodesDraggable={true}
+              nodesConnectable={true}
+              elementsSelectable={true}
+              panOnDrag={true}
+              zoomOnScroll={true}
+              zoomOnPinch={true}
+              preventScrolling={false}
+              nodeOrigin={[0.5, 0.5]}
+              minZoom={0.1}
+              maxZoom={2}
+              defaultViewport={{ x: 0, y: 0, zoom: 1 }}
+              snapToGrid={false}
+              snapGrid={[15, 15]}
               style={{ backgroundColor: '#f8fafc' }}
               connectionLineStyle={{
-                stroke: '#3b82f6',
+                stroke: '#1e293b',
                 strokeWidth: 2,
                 strokeDasharray: '5,5',
               }}
