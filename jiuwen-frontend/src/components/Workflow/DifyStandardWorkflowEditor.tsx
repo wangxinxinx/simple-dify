@@ -1848,12 +1848,12 @@ const DifyStandardWorkflowEditor: React.FC = () => {
                 strokeDasharray: '5,5',
               }}
             >
-              {/* 默认显示淡色网格点 */}
+              {/* 默认显示淡色网格点 - 密度和透明度优化 */}
               <Background 
                 color="#cbd5e1" 
-                gap={32} 
+                gap={20} 
                 size={1.5}
-                style={{ opacity: 0.3 }}
+                style={{ opacity: 0.6 }}
                 variant="dots"
               />
               
