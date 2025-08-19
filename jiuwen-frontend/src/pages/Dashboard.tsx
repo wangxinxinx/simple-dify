@@ -21,9 +21,9 @@ const Dashboard: React.FC = () => {
   const navigate = useNavigate();
 
   const stats = [
-    { title: '智能体', count: 12, icon: <AgentIcon />, color: '#1976d2' },
-    { title: '工作流', count: 8, icon: <WorkflowIcon />, color: '#2e7d32' },
-    { title: '今日调用', count: 1256, icon: <AnalyticsIcon />, color: '#ed6c02' },
+    { title: '智能体', count: 12, icon: <AgentIcon />, color: '#1e293b' },
+    { title: '工作流', count: 8, icon: <WorkflowIcon />, color: '#334155' },
+    { title: '今日调用', count: 1256, icon: <AnalyticsIcon />, color: '#475569' },
   ];
 
   const recentAgents = [
@@ -43,7 +43,7 @@ const Dashboard: React.FC = () => {
       {/* 页面头部 */}
       <Box sx={{ 
         mb: 4,
-        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+        background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)',
         borderRadius: 3,
         p: 4,
         color: 'white',

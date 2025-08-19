@@ -52,9 +52,10 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const drawer = (
     <div>
       <Toolbar sx={{ 
-        background: 'linear-gradient(135deg, #2196F3 0%, #21CBF3 100%)',
+        background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)',
         color: 'white',
         mb: 1,
+        boxShadow: '0 2px 8px rgba(30, 41, 59, 0.15)',
       }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Box sx={{
@@ -86,16 +87,16 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
               sx={{
                 borderRadius: 2,
                 mb: 0.5,
-                backgroundColor: isActive ? theme.palette.primary.main : 'transparent',
-                color: isActive ? 'white' : 'inherit',
+                backgroundColor: isActive ? '#1e293b' : 'transparent',
+                color: isActive ? 'white' : '#334155',
                 '&:hover': {
-                  backgroundColor: isActive ? theme.palette.primary.dark : theme.palette.action.hover,
+                  backgroundColor: isActive ? '#0f172a' : 'rgba(30, 41, 59, 0.08)',
                 },
                 transition: 'all 0.2s ease-in-out',
               }}
             >
               <ListItemIcon sx={{ 
-                color: isActive ? 'white' : theme.palette.text.secondary,
+                color: isActive ? 'white' : '#64748b',
                 minWidth: 40,
               }}>
                 {item.icon}
@@ -129,11 +130,14 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       >
         <Toolbar>
           <IconButton
-            color="primary"
             aria-label="open drawer"
             edge="start"
             onClick={handleDrawerToggle}
-            sx={{ mr: 2, display: { sm: 'none' } }}
+            sx={{ 
+              mr: 2, 
+              display: { sm: 'none' },
+              color: '#1e293b',
+            }}
           >
             <MenuIcon />
           </IconButton>
@@ -149,13 +153,14 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
               width: 32,
               height: 32,
               borderRadius: '50%',
-              backgroundColor: theme.palette.primary.main,
+              backgroundColor: '#1e293b',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               color: 'white',
               fontSize: 14,
               fontWeight: 'bold',
+              boxShadow: '0 2px 4px rgba(30, 41, 59, 0.2)',
             }}>
               U
             </Box>
