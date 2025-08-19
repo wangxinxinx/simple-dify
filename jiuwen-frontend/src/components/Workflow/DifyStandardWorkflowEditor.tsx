@@ -103,7 +103,7 @@ const DIFY_NODE_TYPES = {
     type: 'start',
     label: 'Start',
     icon: <StartIcon sx={{ fontSize: 14 }} />,
-    color: '#06AED4',
+    color: '#059669',
     category: 'basic',
     description: '工作流开始节点',
     maxTargets: 0,
@@ -113,7 +113,7 @@ const DIFY_NODE_TYPES = {
     type: 'end', 
     label: 'End',
     icon: <EndIcon sx={{ fontSize: 14 }} />,
-    color: '#F04438',
+    color: '#dc2626',
     category: 'basic',
     description: '工作流结束节点',
     maxTargets: 1,
@@ -123,7 +123,7 @@ const DIFY_NODE_TYPES = {
     type: 'llm',
     label: 'LLM',
     icon: <LLMIcon sx={{ fontSize: 14 }} />,
-    color: '#7C3AED',
+    color: '#1e293b',
     category: 'model',
     description: '大语言模型对话',
     maxTargets: 1,
@@ -133,7 +133,7 @@ const DIFY_NODE_TYPES = {
     type: 'knowledge-retrieval',
     label: 'Knowledge Retrieval', 
     icon: <KnowledgeIcon sx={{ fontSize: 14 }} />,
-    color: '#0EA5E9',
+    color: '#64748b',
     category: 'model',
     description: '知识库检索',
     maxTargets: 1,
@@ -143,7 +143,7 @@ const DIFY_NODE_TYPES = {
     type: 'question-classifier',
     label: 'Question Classifier',
     icon: <QuestionClassifierIcon sx={{ fontSize: 14 }} />,
-    color: '#EC4899',
+    color: '#7c2d12',
     category: 'model',
     description: '问题分类器',
     maxTargets: 1,
@@ -153,7 +153,7 @@ const DIFY_NODE_TYPES = {
     type: 'if-else',
     label: 'If/Else',
     icon: <IfElseIcon sx={{ fontSize: 14 }} />,
-    color: '#F59E0B',
+    color: '#d97706',
     category: 'logic',
     description: '条件分支',
     maxTargets: 1,
@@ -163,7 +163,7 @@ const DIFY_NODE_TYPES = {
     type: 'code',
     label: 'Code',
     icon: <CodeIcon sx={{ fontSize: 14 }} />,
-    color: '#10B981',
+    color: '#334155',
     category: 'logic',
     description: '代码执行',
     maxTargets: 1,
@@ -173,7 +173,7 @@ const DIFY_NODE_TYPES = {
     type: 'http-request',
     label: 'HTTP Request',
     icon: <HttpIcon sx={{ fontSize: 14 }} />,
-    color: '#EF4444',
+    color: '#b91c1c',
     category: 'logic',
     description: 'HTTP 请求',
     maxTargets: 1,
@@ -183,7 +183,7 @@ const DIFY_NODE_TYPES = {
     type: 'variable-assigner',
     label: 'Variable Assigner',
     icon: <VariableAssignerIcon sx={{ fontSize: 14 }} />,
-    color: '#8B5CF6',
+    color: '#581c87',
     category: 'transform',
     description: '变量赋值',
     maxTargets: 1,
@@ -193,7 +193,7 @@ const DIFY_NODE_TYPES = {
     type: 'template-transform',
     label: 'Template Transform',
     icon: <TemplateTransformIcon sx={{ fontSize: 14 }} />,
-    color: '#F97316',
+    color: '#166534',
     category: 'transform',
     description: '模板转换',
     maxTargets: 1,
@@ -203,7 +203,7 @@ const DIFY_NODE_TYPES = {
     type: 'iteration',
     label: 'Iteration',
     icon: <IterationIcon sx={{ fontSize: 14 }} />,
-    color: '#06B6D4',
+    color: '#0284c7',
     category: 'transform',
     description: '迭代循环',
     maxTargets: 1,
@@ -705,21 +705,23 @@ const DifyStandardEdge = ({
           />
         </marker>
         
-        {/* 特殊状态的箭头 */}
+        {/* 特殊状态的箭头 - 统一 > 样式 */}
         {data?.status === 'success' && (
           <marker
             id={`arrowhead-success-${id}`}
-            markerWidth="14"
-            markerHeight="10"
-            refX="12"
-            refY="5"
+            markerWidth="6"
+            markerHeight="4"
+            refX="5"
+            refY="2"
             orient="auto"
           >
             <path
-              d="M0,0 L0,10 L14,5 z"
-              fill="#10b981"
-              stroke="#ffffff"
-              strokeWidth="1"
+              d="M0,0 L6,2 L0,4"
+              fill="none"
+              stroke="#059669"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
           </marker>
         )}
