@@ -1752,7 +1752,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
 
   return (
     <Box sx={{ 
-      height: 'calc(100vh - 64px)', // 减去Layout AppBar高度
+      height: '100%',
       display: 'flex', 
       flexDirection: 'column',
       overflow: 'hidden',
@@ -1933,11 +1933,10 @@ const DifyStandardWorkflowEditor: React.FC = () => {
         </Toolbar>
       </Paper>
 
-      {/* 主体区域 - 占满剩余屏幕空间 */}
+      {/* 主体区域 - 占满剩余空间 */}
       <Box sx={{ 
         flex: 1, 
         display: 'flex',
-        height: 'calc(100vh - 64px)', // 减去AppBar高度
         overflow: 'hidden',
       }}>
         {/* 左侧节点库 */}
@@ -1953,6 +1952,8 @@ const DifyStandardWorkflowEditor: React.FC = () => {
           position: 'relative',
           height: '100%',
           overflow: 'hidden',
+          border: '1px solid red', // 临时调试边框
+          backgroundColor: 'yellow', // 临时调试背景
         }}>
           <ReactFlowProvider>
             <AutoLayoutHandler onAutoLayout={autoLayout} />
@@ -2010,6 +2011,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
                 backgroundColor: '#f1f5f9',
                 width: '100%',
                 height: '100%',
+                position: 'relative',
               }}
               connectionLineStyle={{
                 stroke: '#1e293b',

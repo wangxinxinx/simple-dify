@@ -1,21 +1,18 @@
 /* Custom styles for the Jiuwen frontend */
 
-/* 禁止页面滚动 */
+/* 页面基础样式 */
 body {
-  overflow: hidden;
   margin: 0;
   padding: 0;
 }
 
 #root {
   height: 100vh;
-  overflow: hidden;
 }
 
 .App {
   text-align: center;
   height: 100vh;
-  overflow: hidden;
 }
 
 .App-logo {
