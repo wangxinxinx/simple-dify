@@ -1762,16 +1762,11 @@ const DifyStandardWorkflowEditor: React.FC = () => {
 
   return (
     <Box sx={{ 
-      height: '100vh',
+      height: 'calc(100vh - 64px)', // 减去Layout AppBar高度
       display: 'flex', 
       flexDirection: 'column',
       overflow: 'hidden',
-      position: 'fixed',
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      zIndex: 1000,
+      width: '100%',
     }}>
       {/* 工作流工具栏 - 普通Paper组件 */}
       <Paper 
