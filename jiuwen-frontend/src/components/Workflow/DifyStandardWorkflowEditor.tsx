@@ -257,11 +257,13 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
         })
       }}
     >
-      {/* 输入 Handle - 简化版，确保拖拽连线正常 */}
+      {/* 输入 Handle - 阻止点击事件冒泡 */}
       {nodeType.maxTargets > 0 && (
         <Handle
           type="target"
           position={Position.Left}
+          onClick={(e) => e.stopPropagation()}
+          onMouseDown={(e) => e.stopPropagation()}
           style={{
             left: -8,
             width: 16,
@@ -269,6 +271,8 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
             background: '#ffffff',
             border: `2px solid ${nodeType.color}`,
             borderRadius: '50%',
+            cursor: 'crosshair',
+            zIndex: 10,
           }}
         />
       )}
@@ -389,12 +393,14 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
         </Box>
       )}
 
-      {/* 输出 Handle - 简化版，确保拖拽连线正常 */}
+      {/* 输出 Handle - 阻止点击事件冒泡 */}
       {nodeType.maxSources > 0 && (
         <>
           <Handle
             type="source"
             position={Position.Right}
+            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
             style={{
               right: -8,
               width: 16,
@@ -402,6 +408,8 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
               background: '#ffffff',
               border: `2px solid ${nodeType.color}`,
               borderRadius: '50%',
+              cursor: 'crosshair',
+              zIndex: 10,
             }}
           />
           
@@ -411,6 +419,8 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
               id="false"
               type="source"
               position={Position.Right}
+              onClick={(e) => e.stopPropagation()}
+              onMouseDown={(e) => e.stopPropagation()}
               style={{
                 right: -8,
                 top: '70%',
@@ -419,6 +429,8 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
                 background: '#ffffff',
                 border: `2px solid ${nodeType.color}`,
                 borderRadius: '50%',
+                cursor: 'crosshair',
+                zIndex: 10,
               }}
             />
           )}
