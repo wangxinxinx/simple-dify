@@ -1009,8 +1009,19 @@ const ZoomListener: React.FC = () => {
       document.dispatchEvent(zoomChangeEvent);
     };
 
-    // 初始化缩放值
+    // 初始化缩放值和fitView
     updateZoom();
+    
+    // 延迟执行fitView，确保节点已加载
+    setTimeout(() => {
+      fitView({ 
+        padding: 0.1,           // 10%边距
+        includeHiddenNodes: false,
+        minZoom: 0.1,
+        maxZoom: 1.5,
+        duration: 800,
+      });
+    }, 500);
 
     // 监听缩放变化
     const interval = setInterval(updateZoom, 100);
@@ -1978,12 +1989,13 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               nodesConnectable={true}
               elementsSelectable={true}
               panOnDrag={[1]}
+              panActivationKeyCode={null}
               zoomOnScroll={true}
               zoomOnPinch={true}
               zoomOnDoubleClick={false}
               preventScrolling={true}
-              panOnScrollMode="vertical"
-              panOnScrollSpeed={0}
+              panOnScrollMode="free"
+              panOnScrollSpeed={1}
               nodeOrigin={[0.5, 0.5]}
               minZoom={0.1}
               maxZoom={2.0}
