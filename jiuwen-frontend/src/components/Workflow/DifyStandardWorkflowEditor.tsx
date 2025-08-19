@@ -7,27 +7,37 @@ import {
   TextField,
   Paper,
   Drawer,
-  Chip,
-  Tooltip,
-  Collapse,
-  Breadcrumbs,
-  Link,
-  ButtonGroup,
-  AppBar,
-  Toolbar,
-  alpha,
-  Tabs,
-  Tab,
-  Badge,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  Card,
-  CardContent,
   List,
   ListItem,
   ListItemText,
-
+  Divider,
+  Chip,
+  Switch,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
+  Tooltip,
+  Card,
+  CardContent,
+  Collapse,
+  Avatar,
+  Tabs,
+  Tab,
+  Breadcrumbs,
+  Link,
+  ButtonGroup,
+  Badge,
+  AppBar,
+  Toolbar,
+  useTheme,
+  alpha,
+  Slider,
+  FormControlLabel,
+  Checkbox,
 } from '@mui/material';
 import {
   PlayArrow as StartIcon,
@@ -46,25 +56,28 @@ import {
   Settings as SettingsIcon,
   Close as CloseIcon,
   ExpandMore as ExpandMoreIcon,
+  Add as AddIcon,
   ChevronLeft as ChevronLeftIcon,
   ChevronRight as ChevronRightIcon,
   Search as SearchIcon,
   MoreVert as MoreVertIcon,
   Fullscreen as FullscreenIcon,
   FullscreenExit as FullscreenExitIcon,
+  ZoomIn as ZoomInIcon,
+  ZoomOut as ZoomOutIcon,
   CenterFocusStrong as CenterFocusIcon,
   GridOn as GridIcon,
   Download as DownloadIcon,
   Upload as UploadIcon,
   Share as ShareIcon,
   BugReport as DebugIcon,
+  Timeline as TimelineIcon,
   AccountTree as WorkflowIcon,
-  AutoAwesome as AutoIcon,
   DataObject as VariableIcon,
   History as HistoryIcon,
+  Tune as TuneIcon,
+  AutoAwesome as AutoIcon,
   Layers as LayersIcon,
-  Timeline as TimelineIcon,
-  Code as CodeExampleIcon,
 } from '@mui/icons-material';
 import ReactFlow, {
   Node,
@@ -83,8 +96,6 @@ import ReactFlow, {
   EdgeProps,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import EnhancedLeftPanel from './EnhancedLeftPanel';
-import BottomStatusPanel from './BottomStatusPanel';
 
 // Dify 官方节点类型定义 - 完全按照官方规范
 const DIFY_NODE_TYPES = {
@@ -208,7 +219,7 @@ const NODE_CATEGORIES = {
   transform: { label: '数据处理', icon: '📊' },
 };
 
-// Dify 标准节点组件 - 简化版，只支持拖拽连线
+// Dify 标准节点组件 - 完全按照官方设计
 const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
   const nodeType = Object.values(DIFY_NODE_TYPES).find(type => type.type === data.type);
   const [isHovered, setIsHovered] = useState(false);
@@ -476,10 +487,11 @@ const DifyStandardEdge = ({
   animated,
   style,
   data,
-  sourcePosition: _sourcePosition,
-  targetPosition: _targetPosition,
+  sourcePosition,
+  targetPosition,
 }: EdgeProps) => {
   const [isHovered, setIsHovered] = useState(false);
+  const [isConnecting, setIsConnecting] = useState(false);
   
   // 智能路径计算 - 根据节点位置优化连接线形状
   const calculatePath = () => {
@@ -673,15 +685,15 @@ const DifyStandardEdge = ({
         </style>
         <marker
           id={`arrowhead-${id}`}
-          markerWidth="6"
-          markerHeight="4"
-          refX="5"
-          refY="2"
+          markerWidth="12"
+          markerHeight="8"
+          refX="10"
+          refY="4"
           orient="auto"
           markerUnits="strokeWidth"
         >
           <path
-            d="M0,0 L0,4 L6,2 z"
+            d="M0,0 L0,8 L12,4 z"
             fill={getEdgeColor()}
             style={{ 
               transition: 'fill 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
@@ -746,7 +758,7 @@ const DifyStandardEdge = ({
   );
 };
 
-// 左侧节点库组件 - 完整多标签页设计
+// 左侧节点库组件 - 增强版多标签页设计
 const DifyNodeLibrary = ({ 
   isCollapsed, 
   onToggleCollapse, 
@@ -800,7 +812,7 @@ const DifyNodeLibrary = ({
     const nodes = Object.entries(DIFY_NODE_TYPES);
     if (!searchTerm) return nodes;
     
-    return nodes.filter(([_key, nodeType]) => 
+    return nodes.filter(([key, nodeType]) => 
       nodeType.label.toLowerCase().includes(searchTerm.toLowerCase()) ||
       nodeType.description.toLowerCase().includes(searchTerm.toLowerCase())
     );
@@ -999,30 +1011,32 @@ const DifyStandardWorkflowEditor: React.FC = () => {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [selectedNode, setSelectedNode] = useState<Node | null>(null);
-  const [selectedEdge, setSelectedEdge] = useState<Edge | null>(null);
   const [configPanelOpen, setConfigPanelOpen] = useState(false);
   const [leftPanelCollapsed, setLeftPanelCollapsed] = useState(false);
   const [workflowName, setWorkflowName] = useState('未命名工作流');
   const [isRunning, setIsRunning] = useState(false);
-  const [_executionStep, _setExecutionStep] = useState(0);
-  const [_isConnecting, _setIsConnecting] = useState(false);
+  const [executionStep, setExecutionStep] = useState(0);
+  const [dragPreview, setDragPreview] = useState<{ x: number; y: number; type: string } | null>(null);
+  const [isConnecting, setIsConnecting] = useState(false);
   const [layoutConfig, setLayoutConfig] = useState({
     leftPanelWidth: 280,
-    rightPanelWidth: 320,
+    rightPanelWidth: 400,
     leftPanelCollapsed: false,
     rightPanelCollapsed: true,
     fullscreen: false,
     showGrid: true,
     showMiniMap: true,
-    bottomPanelVisible: false,
-    bottomPanelHeight: 200,
   });
-  const [pendingConnection, setPendingConnection] = useState<{
-    sourceNodeId: string;
-    sourceHandleId?: string;
-    position: { x: number; y: number };
-  } | null>(null);
 
+  // 节点类型映射
+  const nodeTypes = useMemo(() => ({
+    'dify-node': DifyStandardNode,
+  }), []);
+
+  // 连接线类型映射
+  const edgeTypes = useMemo(() => ({
+    'dify-edge': DifyStandardEdge,
+  }), []);
 
   // 处理连接
   const onConnect = useCallback((params: Connection) => {
@@ -1034,18 +1048,6 @@ const DifyStandardWorkflowEditor: React.FC = () => {
     };
     setEdges((eds) => addEdge(newEdge, eds));
   }, [setEdges]);
-
-
-
-  // 节点类型映射 - 简化版
-  const nodeTypes = useMemo(() => ({
-    'dify-node': DifyStandardNode,
-  }), []);
-
-  // 连接线类型映射
-  const edgeTypes = useMemo(() => ({
-    'dify-edge': DifyStandardEdge,
-  }), []);
 
   // 处理节点拖拽开始
   const onDragStart = useCallback((event: React.DragEvent, nodeType: string) => {
@@ -1139,16 +1141,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
   // 处理节点选择
   const onNodeClick = useCallback((event: React.MouseEvent, node: Node) => {
     setSelectedNode(node);
-    setSelectedEdge(null);
     setConfigPanelOpen(true);
-  }, []);
-
-  // 处理边选择
-  const onEdgeClick = useCallback((event: React.MouseEvent, edge: Edge) => {
-    event.stopPropagation();
-    setSelectedEdge(edge);
-    setSelectedNode(null); // 清除节点选择
-    setConfigPanelOpen(false);
   }, []);
 
   // 处理节点双击编辑
@@ -1274,35 +1267,20 @@ const DifyStandardWorkflowEditor: React.FC = () => {
         simulateWorkflowExecution();
       }
       
-      // Delete: 删除选中节点或连线
-      if (event.key === 'Delete') {
-        if (selectedNode) {
-          setNodes(nodes => nodes.filter(node => node.id !== selectedNode.id));
-          setEdges(edges => edges.filter(edge => 
-            edge.source !== selectedNode.id && edge.target !== selectedNode.id
-          ));
-          setSelectedNode(null);
-          setConfigPanelOpen(false);
-        } else if (selectedEdge) {
-          setEdges(edges => edges.filter(edge => edge.id !== selectedEdge.id));
-          setSelectedEdge(null);
-        }
+      // Delete: 删除选中节点
+      if (event.key === 'Delete' && selectedNode) {
+        setNodes(nodes => nodes.filter(node => node.id !== selectedNode.id));
+        setEdges(edges => edges.filter(edge => 
+          edge.source !== selectedNode.id && edge.target !== selectedNode.id
+        ));
+        setSelectedNode(null);
+        setConfigPanelOpen(false);
       }
       
       // Escape: 取消选择/关闭面板
       if (event.key === 'Escape') {
-        if (configPanelOpen || selectedNode || selectedEdge) {
-          setConfigPanelOpen(false);
-          setSelectedNode(null);
-          setSelectedEdge(null);
-          event.preventDefault();
-        }
-      }
-      
-      // Enter: 打开选中节点的配置
-      if (event.key === 'Enter' && selectedNode && !configPanelOpen) {
-        setConfigPanelOpen(true);
-        event.preventDefault();
+        setSelectedNode(null);
+        setConfigPanelOpen(false);
       }
       
       // Ctrl/Cmd + D: 复制节点
@@ -1322,7 +1300,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [selectedNode, selectedEdge, configPanelOpen, simulateWorkflowExecution, setNodes, setEdges]);
+  }, [selectedNode, simulateWorkflowExecution, setNodes, setEdges]);
 
   // 初始化示例工作流
   useEffect(() => {
@@ -1498,12 +1476,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               <Tooltip title="调试模式">
                 <Button
                   startIcon={<DebugIcon />}
-                  onClick={() => setLayoutConfig(prev => ({ ...prev, bottomPanelVisible: !prev.bottomPanelVisible }))}
-                  sx={{ 
-                    minWidth: 'auto', 
-                    px: 1.5,
-                    color: layoutConfig.bottomPanelVisible ? '#3b82f6' : '#6b7280',
-                  }}
+                  sx={{ minWidth: 'auto', px: 1.5 }}
                 />
               </Tooltip>
             </ButtonGroup>
@@ -1570,7 +1543,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
       {/* 主体区域 */}
       <Box sx={{ flex: 1, display: 'flex' }}>
         {/* 左侧节点库 */}
-        <EnhancedLeftPanel
+        <DifyNodeLibrary
           isCollapsed={layoutConfig.leftPanelCollapsed}
           onToggleCollapse={() => setLayoutConfig(prev => ({ ...prev, leftPanelCollapsed: !prev.leftPanelCollapsed }))}
           onDragStart={onDragStart}
@@ -1589,29 +1562,16 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               onDragOver={onDragOver}
               onNodeClick={onNodeClick}
               onNodeDoubleClick={onNodeDoubleClick}
-              onEdgeClick={onEdgeClick}
-              onPaneClick={() => {
-                setSelectedNode(null);
-                setSelectedEdge(null);
-                setConfigPanelOpen(false);
-              }}
               onConnectStart={() => setIsConnecting(true)}
               onConnectEnd={() => setIsConnecting(false)}
               nodeTypes={nodeTypes}
               edgeTypes={edgeTypes}
               fitView
-              connectOnClick={false}
-              deleteKeyCode={46}
-              multiSelectionKeyCode={17}
               style={{ backgroundColor: '#f8fafc' }}
               connectionLineStyle={{
                 stroke: '#3b82f6',
                 strokeWidth: 2,
                 strokeDasharray: '5,5',
-              }}
-              defaultEdgeOptions={{
-                type: 'dify-edge',
-                animated: false,
               }}
             >
               {layoutConfig.showGrid && (
@@ -1646,8 +1606,6 @@ const DifyStandardWorkflowEditor: React.FC = () => {
                   }}
                 />
               )}
-
-
             </ReactFlow>
           </ReactFlowProvider>
         </Box>
@@ -1655,17 +1613,15 @@ const DifyStandardWorkflowEditor: React.FC = () => {
         {/* 右侧配置面板 */}
         <Drawer
           anchor="right"
-          open={configPanelOpen && selectedNode !== null}
-          onClose={() => {
-            setConfigPanelOpen(false);
-            setSelectedNode(null);
-          }}
-          variant="temporary"
+          open={configPanelOpen}
+          onClose={() => setConfigPanelOpen(false)}
+          variant="persistent"
           sx={{
             '& .MuiDrawer-paper': {
-              width: 320,
+              width: 400,
+              position: 'relative',
+              border: 'none',
               borderLeft: '1px solid #e2e8f0',
-              boxShadow: '-4px 0 12px rgba(0, 0, 0, 0.1)',
             },
           }}
         >
@@ -1674,18 +1630,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               <Typography variant="h6" sx={{ fontWeight: 600 }}>
                 节点配置
               </Typography>
-              <IconButton 
-                onClick={() => {
-                  setConfigPanelOpen(false);
-                  setSelectedNode(null);
-                }}
-                sx={{
-                  backgroundColor: 'rgba(0, 0, 0, 0.04)',
-                  '&:hover': {
-                    backgroundColor: 'rgba(0, 0, 0, 0.08)',
-                  }
-                }}
-              >
+              <IconButton onClick={() => setConfigPanelOpen(false)}>
                 <CloseIcon />
               </IconButton>
             </Box>
@@ -1703,15 +1648,6 @@ const DifyStandardWorkflowEditor: React.FC = () => {
           </Box>
         </Drawer>
       </Box>
-
-      {/* 底部状态面板 */}
-      <BottomStatusPanel
-        isVisible={layoutConfig.bottomPanelVisible}
-        onToggle={() => setLayoutConfig(prev => ({ ...prev, bottomPanelVisible: !prev.bottomPanelVisible }))}
-        height={layoutConfig.bottomPanelHeight}
-      />
-
-
     </Box>
   );
 };
