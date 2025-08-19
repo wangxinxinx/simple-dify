@@ -20,7 +20,6 @@ import {
   Business as BusinessIcon,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState('admin@jiuwen.com');
@@ -30,7 +29,6 @@ const Login: React.FC = () => {
   const [loading, setLoading] = useState(false);
   
   const navigate = useNavigate();
-  const { login } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,15 +40,15 @@ const Login: React.FC = () => {
       await new Promise(resolve => setTimeout(resolve, 1000));
       
       if (email === 'admin@jiuwen.com' && password === '123456') {
-        const mockUser = {
+        // 保存登录状态到localStorage
+        localStorage.setItem('isAuthenticated', 'true');
+        localStorage.setItem('user', JSON.stringify({
           id: '1',
           name: '管理员',
           email: 'admin@jiuwen.com',
           role: 'admin',
-          avatar: '',
-        };
+        }));
         
-        login(mockUser);
         navigate('/');
       } else {
         setError('邮箱或密码错误');
@@ -62,10 +60,6 @@ const Login: React.FC = () => {
     }
   };
 
-  const handleTogglePassword = () => {
-    setShowPassword(!showPassword);
-  };
-
   return (
     <Box
       sx={{
@@ -75,16 +69,6 @@ const Login: React.FC = () => {
         alignItems: 'center',
         justifyContent: 'center',
         padding: 2,
-        position: 'relative',
-        '&::before': {
-          content: '""',
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          background: 'url("data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.05"%3E%3Cpath d="m36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")',
-        },
       }}
     >
       <Card
@@ -97,8 +81,6 @@ const Login: React.FC = () => {
           borderRadius: '16px',
           border: '1px solid rgba(255, 255, 255, 0.2)',
           boxShadow: '0 20px 40px rgba(0, 0, 0, 0.1)',
-          position: 'relative',
-          zIndex: 1,
         }}
       >
         <CardContent sx={{ p: 4 }}>
@@ -163,15 +145,6 @@ const Login: React.FC = () => {
                   '& .MuiOutlinedInput-root': {
                     borderRadius: '8px',
                     backgroundColor: '#f8fafc',
-                    '& fieldset': {
-                      borderColor: '#e2e8f0',
-                    },
-                    '&:hover fieldset': {
-                      borderColor: '#cbd5e1',
-                    },
-                    '&.Mui-focused fieldset': {
-                      borderColor: '#1e293b',
-                    },
                   },
                 }}
               />
@@ -195,7 +168,7 @@ const Login: React.FC = () => {
                   endAdornment: (
                     <InputAdornment position="end">
                       <IconButton
-                        onClick={handleTogglePassword}
+                        onClick={() => setShowPassword(!showPassword)}
                         edge="end"
                         sx={{ color: '#64748b' }}
                       >
@@ -208,33 +181,13 @@ const Login: React.FC = () => {
                   '& .MuiOutlinedInput-root': {
                     borderRadius: '8px',
                     backgroundColor: '#f8fafc',
-                    '& fieldset': {
-                      borderColor: '#e2e8f0',
-                    },
-                    '&:hover fieldset': {
-                      borderColor: '#cbd5e1',
-                    },
-                    '&.Mui-focused fieldset': {
-                      borderColor: '#1e293b',
-                    },
                   },
                 }}
               />
             </Box>
 
             {error && (
-              <Alert
-                severity="error"
-                sx={{
-                  mb: 3,
-                  borderRadius: '8px',
-                  backgroundColor: '#fef2f2',
-                  border: '1px solid #fecaca',
-                  '& .MuiAlert-icon': {
-                    color: '#dc2626',
-                  },
-                }}
-              >
+              <Alert severity="error" sx={{ mb: 3, borderRadius: '8px' }}>
                 {error}
               </Alert>
             )}
@@ -251,14 +204,8 @@ const Login: React.FC = () => {
                 fontWeight: 600,
                 fontSize: '16px',
                 textTransform: 'none',
-                boxShadow: '0 4px 12px rgba(30, 41, 59, 0.3)',
                 '&:hover': {
                   background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
-                  boxShadow: '0 6px 16px rgba(30, 41, 59, 0.4)',
-                },
-                '&:disabled': {
-                  background: '#94a3b8',
-                  color: 'white',
                 },
               }}
             >
@@ -266,7 +213,7 @@ const Login: React.FC = () => {
             </Button>
           </form>
 
-          <Divider sx={{ my: 3, color: '#e2e8f0' }} />
+          <Divider sx={{ my: 3 }} />
 
           {/* 演示账号信息 */}
           <Paper

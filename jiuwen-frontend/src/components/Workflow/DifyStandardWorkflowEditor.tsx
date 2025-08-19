@@ -685,18 +685,22 @@ const DifyStandardEdge = ({
         </style>
         <marker
           id={`arrowhead-${id}`}
-          markerWidth="12"
-          markerHeight="8"
-          refX="10"
-          refY="4"
+          markerWidth="6"
+          markerHeight="4"
+          refX="5"
+          refY="2"
           orient="auto"
           markerUnits="strokeWidth"
         >
           <path
-            d="M0,0 L0,8 L12,4 z"
-            fill={getEdgeColor()}
+            d="M0,0 L6,2 L0,4"
+            fill="none"
+            stroke={getEdgeColor()}
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
             style={{ 
-              transition: 'fill 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+              transition: 'stroke 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
             }}
           />
         </marker>
