@@ -995,15 +995,18 @@ const DifyNodeLibrary = ({
   );
 };
 
-// 缩放显示组件 - 显示当前缩放比例
-const ZoomDisplay: React.FC = () => {
+// 缩放监听组件 - 在ReactFlowProvider内部监听缩放变化
+const ZoomListener: React.FC = () => {
   const { getViewport } = useReactFlow();
-  const [zoom, setZoom] = useState(1);
 
   useEffect(() => {
     const updateZoom = () => {
       const viewport = getViewport();
-      setZoom(viewport.zoom);
+      // 通过自定义事件传递缩放值到外部组件
+      const zoomChangeEvent = new CustomEvent('zoomChange', {
+        detail: { zoom: viewport.zoom }
+      });
+      document.dispatchEvent(zoomChangeEvent);
     };
 
     // 初始化缩放值
@@ -1013,6 +1016,22 @@ const ZoomDisplay: React.FC = () => {
     const interval = setInterval(updateZoom, 100);
     return () => clearInterval(interval);
   }, [getViewport]);
+
+  return null; // 这个组件不渲染任何内容
+};
+
+// 缩放显示组件 - 常驻右下角
+const ZoomDisplay: React.FC = () => {
+  const [zoom, setZoom] = useState(1);
+
+  useEffect(() => {
+    const handleZoomChange = (event: CustomEvent) => {
+      setZoom(event.detail.zoom);
+    };
+
+    document.addEventListener('zoomChange', handleZoomChange as EventListener);
+    return () => document.removeEventListener('zoomChange', handleZoomChange as EventListener);
+  }, []);
 
   return (
     <Box
@@ -1028,9 +1047,10 @@ const ZoomDisplay: React.FC = () => {
         fontWeight: 500,
         color: '#64748b',
         boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
-        zIndex: 1000,
+        zIndex: 1200,
         minWidth: '60px',
         textAlign: 'center',
+        pointerEvents: 'none', // 不阻挡鼠标事件
       }}
     >
       {Math.round(zoom * 100)}%
@@ -1794,7 +1814,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
         }}>
           <ReactFlowProvider>
             <AutoLayoutHandler onAutoLayout={autoLayout} />
-            <ZoomDisplay />
+            <ZoomListener />
             <ReactFlow
               nodes={nodes}
               edges={edges}
@@ -1882,6 +1902,9 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               )}
             </ReactFlow>
           </ReactFlowProvider>
+          
+          {/* 缩放显示器 - 常驻右下角 */}
+          <ZoomDisplay />
         </Box>
 
         {/* 右侧配置面板 - 固定位置不遮挡画布 */}

@@ -24,7 +24,7 @@ import {
   Person as PersonIcon,
 } from '@mui/icons-material';
 import { useNavigate, useLocation } from 'react-router-dom';
-import CreateButton from '../Create/CreateButton';
+
 import { useAuth } from '../../contexts/AuthContext';
 
 const drawerWidth = 240;
@@ -237,7 +237,6 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         }}
       >
         {children}
-        <CreateButton />
       </Box>
     </Box>
   );
