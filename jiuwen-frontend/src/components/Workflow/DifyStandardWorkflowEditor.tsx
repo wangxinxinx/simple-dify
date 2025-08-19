@@ -1045,8 +1045,8 @@ const ZoomListener: React.FC = () => {
   return null; // 这个组件不渲染任何内容
 };
 
-// 综合控制面板组件 - 合并缩放控制和显示
-const IntegratedControlPanel: React.FC = () => {
+// 简洁缩放显示组件 - 只显示缩放比例
+const ZoomDisplay: React.FC = () => {
   const [zoom, setZoom] = useState(1);
 
   useEffect(() => {
@@ -1066,48 +1066,20 @@ const IntegratedControlPanel: React.FC = () => {
         right: 24,
         backgroundColor: 'rgba(255, 255, 255, 0.95)',
         border: '1px solid #e2e8f0',
-        borderRadius: '12px',
-        boxShadow: '0 4px 16px rgba(0, 0, 0, 0.1)',
+        borderRadius: '6px',
+        padding: '6px 12px',
+        fontSize: '12px',
+        fontWeight: 500,
+        color: '#64748b',
+        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
         zIndex: 1300,
-        backdropFilter: 'blur(8px)',
-        overflow: 'hidden',
+        minWidth: '50px',
+        textAlign: 'center',
+        pointerEvents: 'none',
+        backdropFilter: 'blur(4px)',
       }}
     >
-      {/* 缩放显示区域 */}
-      <Box
-        sx={{
-          padding: '12px 16px',
-          borderBottom: '1px solid #f1f5f9',
-          textAlign: 'center',
-          backgroundColor: 'rgba(248, 250, 252, 0.5)',
-        }}
-      >
-        <Typography
-          variant="caption"
-          sx={{
-            fontSize: '10px',
-            fontWeight: 500,
-            color: '#94a3b8',
-            display: 'block',
-            mb: 0.5,
-          }}
-        >
-          缩放比例
-        </Typography>
-        <Typography
-          sx={{
-            fontSize: '14px',
-            fontWeight: 600,
-            color: '#1e293b',
-            letterSpacing: '-0.02em',
-          }}
-        >
-          {Math.round(zoom * 100)}%
-        </Typography>
-      </Box>
-
-      {/* 缩放控制区域 */}
-      <ZoomControlButtons />
+      {Math.round(zoom * 100)}%
     </Box>
   );
 };
