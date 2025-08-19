@@ -238,29 +238,67 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
         })
       }}
     >
-      {/* 输入 Handle */}
+      {/* 输入 Handle - 增强版 */}
       {nodeType.maxTargets > 0 && (
-        <Handle
-          type="target"
-          position={Position.Left}
-          style={{
-            left: -6,
-            width: 12,
-            height: 12,
-            background: '#ffffff',
-            border: `2px solid ${nodeType.color}`,
-            borderRadius: '50%',
-            transition: 'all 0.2s ease-in-out',
+        <Box
+          sx={{
+            position: 'absolute',
+            left: -8,
+            top: '50%',
+            transform: 'translateY(-50%)',
+            zIndex: 10,
           }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'scale(1.2)';
-            e.currentTarget.style.boxShadow = `0 0 0 4px rgba(59, 130, 246, 0.2)`;
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = 'scale(1)';
-            e.currentTarget.style.boxShadow = 'none';
-          }}
-        />
+        >
+          <Handle
+            type="target"
+            position={Position.Left}
+            style={{
+              position: 'relative',
+              left: 0,
+              top: 0,
+              width: 16,
+              height: 16,
+              background: '#ffffff',
+              border: `2px solid ${nodeType.color}`,
+              borderRadius: '50%',
+              transition: 'all 0.2s ease-in-out',
+              cursor: 'crosshair',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'scale(1.5)';
+              e.currentTarget.style.boxShadow = `0 0 0 6px ${alpha(nodeType.color, 0.2)}`;
+              e.currentTarget.style.zIndex = '20';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'scale(1)';
+              e.currentTarget.style.boxShadow = 'none';
+              e.currentTarget.style.zIndex = '10';
+            }}
+          />
+          
+          {/* + 号指示器 */}
+          <Box
+            sx={{
+              position: 'absolute',
+              left: '50%',
+              top: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: 12,
+              height: 12,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '10px',
+              fontWeight: 'bold',
+              color: nodeType.color,
+              pointerEvents: 'none',
+              opacity: isHovered ? 1 : 0,
+              transition: 'opacity 0.2s ease-in-out',
+            }}
+          >
+            +
+          </Box>
+        </Box>
       )}
 
       {/* 节点头部 */}
@@ -379,56 +417,131 @@ const DifyStandardNode = ({ id, data, selected }: NodeProps) => {
         </Box>
       )}
 
-      {/* 输出 Handle */}
+      {/* 输出 Handle - 增强版 */}
       {nodeType.maxSources > 0 && (
         <>
-          <Handle
-            type="source"
-            position={Position.Right}
-            style={{
-              right: -6,
-              width: 12,
-              height: 12,
-              background: '#ffffff',
-              border: `2px solid ${nodeType.color}`,
-              borderRadius: '50%',
-              transition: 'all 0.2s ease-in-out',
+          <Box
+            sx={{
+              position: 'absolute',
+              right: -8,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              zIndex: 10,
             }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'scale(1.2)';
-              e.currentTarget.style.boxShadow = `0 0 0 4px rgba(59, 130, 246, 0.2)`;
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'scale(1)';
-              e.currentTarget.style.boxShadow = 'none';
-            }}
-          />
-          
-          {/* 如果有多个输出（如 If/Else 节点） */}
-          {nodeType.maxSources > 1 && (
+          >
             <Handle
-              id="false"
               type="source"
               position={Position.Right}
               style={{
-                right: -6,
-                top: '60%',
-                width: 12,
-                height: 12,
+                position: 'relative',
+                right: 0,
+                top: 0,
+                width: 16,
+                height: 16,
                 background: '#ffffff',
                 border: `2px solid ${nodeType.color}`,
                 borderRadius: '50%',
                 transition: 'all 0.2s ease-in-out',
+                cursor: 'crosshair',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'scale(1.2)';
-                e.currentTarget.style.boxShadow = `0 0 0 4px rgba(59, 130, 246, 0.2)`;
+                e.currentTarget.style.transform = 'scale(1.5)';
+                e.currentTarget.style.boxShadow = `0 0 0 6px ${alpha(nodeType.color, 0.2)}`;
+                e.currentTarget.style.zIndex = '20';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = 'scale(1)';
                 e.currentTarget.style.boxShadow = 'none';
+                e.currentTarget.style.zIndex = '10';
               }}
             />
+            
+            {/* + 号指示器 */}
+            <Box
+              sx={{
+                position: 'absolute',
+                left: '50%',
+                top: '50%',
+                transform: 'translate(-50%, -50%)',
+                width: 12,
+                height: 12,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '10px',
+                fontWeight: 'bold',
+                color: nodeType.color,
+                pointerEvents: 'none',
+                opacity: isHovered ? 1 : 0,
+                transition: 'opacity 0.2s ease-in-out',
+              }}
+            >
+              +
+            </Box>
+          </Box>
+          
+          {/* 多输出节点的第二个 Handle */}
+          {nodeType.maxSources > 1 && (
+            <Box
+              sx={{
+                position: 'absolute',
+                right: -8,
+                top: '70%',
+                transform: 'translateY(-50%)',
+                zIndex: 10,
+              }}
+            >
+              <Handle
+                id="false"
+                type="source"
+                position={Position.Right}
+                style={{
+                  position: 'relative',
+                  right: 0,
+                  top: 0,
+                  width: 16,
+                  height: 16,
+                  background: '#ffffff',
+                  border: `2px solid ${nodeType.color}`,
+                  borderRadius: '50%',
+                  transition: 'all 0.2s ease-in-out',
+                  cursor: 'crosshair',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'scale(1.5)';
+                  e.currentTarget.style.boxShadow = `0 0 0 6px ${alpha(nodeType.color, 0.2)}`;
+                  e.currentTarget.style.zIndex = '20';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'scale(1)';
+                  e.currentTarget.style.boxShadow = 'none';
+                  e.currentTarget.style.zIndex = '10';
+                }}
+              />
+              
+              {/* + 号指示器 */}
+              <Box
+                sx={{
+                  position: 'absolute',
+                  left: '50%',
+                  top: '50%',
+                  transform: 'translate(-50%, -50%)',
+                  width: 12,
+                  height: 12,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '10px',
+                  fontWeight: 'bold',
+                  color: nodeType.color,
+                  pointerEvents: 'none',
+                  opacity: isHovered ? 1 : 0,
+                  transition: 'opacity 0.2s ease-in-out',
+                }}
+              >
+                +
+              </Box>
+            </Box>
           )}
         </>
       )}
@@ -663,9 +776,12 @@ const DifyStandardEdge = ({
         >
           <path
             d="M0,0 L0,6 L8,3 z"
-            fill={getEdgeColor()}
+            fill="none"
+            stroke={getEdgeColor()}
+            strokeWidth="1.5"
+            strokeLinejoin="round"
             style={{ 
-              transition: 'fill 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+              transition: 'stroke 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
             }}
           />
         </marker>
@@ -959,13 +1075,18 @@ const DifyStandardWorkflowEditor: React.FC = () => {
   const [_isConnecting, _setIsConnecting] = useState(false);
   const [layoutConfig, setLayoutConfig] = useState({
     leftPanelWidth: 280,
-    rightPanelWidth: 400,
+    rightPanelWidth: 320,
     leftPanelCollapsed: false,
     rightPanelCollapsed: true,
     fullscreen: false,
     showGrid: true,
     showMiniMap: true,
   });
+  const [pendingConnection, setPendingConnection] = useState<{
+    sourceNodeId: string;
+    sourceHandleId?: string;
+    position: { x: number; y: number };
+  } | null>(null);
 
   // 节点类型映射
   const nodeTypes = useMemo(() => ({
@@ -987,6 +1108,29 @@ const DifyStandardWorkflowEditor: React.FC = () => {
     };
     setEdges((eds) => addEdge(newEdge, eds));
   }, [setEdges]);
+
+  // 处理连接点点击添加节点
+  const handleConnectionPointClick = useCallback((nodeId: string, handleId?: string, event?: React.MouseEvent) => {
+    if (event) {
+      event.stopPropagation();
+      
+      // 获取点击位置
+      const rect = (event.target as Element).getBoundingClientRect();
+      const position = {
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+      };
+      
+      setPendingConnection({
+        sourceNodeId: nodeId,
+        sourceHandleId: handleId,
+        position,
+      });
+      
+      // 显示节点选择菜单或直接添加默认节点
+      console.log('连接点点击', { nodeId, handleId, position });
+    }
+  }, []);
 
   // 处理节点拖拽开始
   const onDragStart = useCallback((event: React.DragEvent, nodeType: string) => {
@@ -1573,7 +1717,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
           variant="temporary"
           sx={{
             '& .MuiDrawer-paper': {
-              width: 400,
+              width: 320,
               borderLeft: '1px solid #e2e8f0',
               boxShadow: '-4px 0 12px rgba(0, 0, 0, 0.1)',
             },
