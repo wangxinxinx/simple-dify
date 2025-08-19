@@ -1757,6 +1757,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
       flexDirection: 'column',
       overflow: 'hidden',
       position: 'relative',
+      width: '100%',
     }}>
       {/* 工作流工具栏 - 普通Paper组件 */}
       <Paper 
@@ -1982,7 +1983,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               nodesDraggable={true}
               nodesConnectable={true}
               elementsSelectable={true}
-              panOnDrag={[1]}
+              panOnDrag={[1, 2]}
               panActivationKeyCode={null}
               selectionOnDrag={false}
               selectionKeyCode={null}
@@ -1990,10 +1991,10 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               zoomOnScroll={true}
               zoomOnPinch={true}
               zoomOnDoubleClick={false}
-              preventScrolling={true}
+              preventScrolling={false}
               panOnScrollMode="free"
               panOnScrollSpeed={1}
-              disableKeyboardA11y={true}
+              disableKeyboardA11y={false}
               nodeOrigin={[0.5, 0.5]}
               minZoom={0.1}
               maxZoom={2.0}
@@ -2007,6 +2008,8 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               connectionRadius={20}
               style={{ 
                 backgroundColor: '#f1f5f9',
+                width: '100%',
+                height: '100%',
               }}
               connectionLineStyle={{
                 stroke: '#1e293b',
