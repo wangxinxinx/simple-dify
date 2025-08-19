@@ -2106,34 +2106,54 @@ const DifyStandardWorkflowEditor: React.FC = () => {
           <ZoomDisplay />
         </Box>
 
-        {/* 右侧配置面板 - 覆盖模式 */}
+        {/* 节点配置面板 - 右下角悬浮 */}
         <Box
           sx={{
             position: 'fixed',
-            bottom: 0, // 固定在页面底部
-            right: 0,
-            width: '100%', // 占满页面宽度
-            height: '40vh', // 40%视口高度
+            bottom: 80, // 距离底部80px，为ZoomDisplay留空间
+            right: 24,
+            width: '380px', // 合适的宽度
+            height: '480px', // 固定高度，合适大小
             backgroundColor: '#ffffff',
-            borderTop: '1px solid #e2e8f0',
-            borderRadius: '12px 12px 0 0',
-            boxShadow: '0 -4px 16px rgba(0, 0, 0, 0.15)',
-            transform: configPanelOpen ? 'translateY(0)' : 'translateY(100%)',
-            transition: 'transform 0.3s ease-in-out',
+            border: '1px solid #e2e8f0',
+            borderRadius: '12px',
+            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.12)',
+            transform: configPanelOpen ? 'scale(1) translateY(0)' : 'scale(0.95) translateY(20px)',
+            opacity: configPanelOpen ? 1 : 0,
+            visibility: configPanelOpen ? 'visible' : 'hidden',
+            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
             zIndex: 1200,
-            overflow: 'auto',
-            backdropFilter: 'blur(4px)',
+            overflow: 'hidden',
+            backdropFilter: 'blur(8px)',
           }}
         >
-          <Box sx={{ p: 3 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
-              <Typography variant="h6" sx={{ fontWeight: 600 }}>
+          {/* 面板头部 */}
+          <Box sx={{ 
+            p: 2, 
+            borderBottom: '1px solid #f1f5f9',
+            backgroundColor: 'rgba(248, 250, 252, 0.5)',
+          }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Typography variant="h6" sx={{ fontWeight: 600, color: '#1e293b' }}>
                 节点配置
               </Typography>
-              <IconButton onClick={() => setConfigPanelOpen(false)}>
+              <IconButton 
+                onClick={() => setConfigPanelOpen(false)}
+                sx={{
+                  color: '#64748b',
+                  '&:hover': {
+                    color: '#1e293b',
+                    backgroundColor: 'rgba(30, 41, 59, 0.08)',
+                  },
+                }}
+              >
                 <CloseIcon />
               </IconButton>
             </Box>
+          </Box>
+          
+          {/* 面板内容 */}
+          <Box sx={{ p: 3, height: 'calc(100% - 64px)', overflow: 'auto' }}>
             
             {selectedNode && (
               <Box>
