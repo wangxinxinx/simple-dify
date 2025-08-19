@@ -1289,10 +1289,10 @@ const DifyStandardWorkflowEditor: React.FC = () => {
     }
     
     // 防遮挡布局算法 - 确保节点不遮挡连线
-    const layerSpacing = 350; // 增加层间距，防止节点遮挡连线
-    const nodeSpacing = 150;  // 增加节点间距，避免连线穿过节点
-    const startX = 250;
-    const startY = 250;
+    const layerSpacing = 400; // 进一步增加层间距
+    const nodeSpacing = 200;  // 大幅增加节点间距
+    const startX = 300;
+    const startY = 300;
     
     // 分析连接关系，优化节点在层内的排列顺序
     const optimizeLayerOrder = (layerNodes: string[], layer: number) => {
@@ -1341,19 +1341,30 @@ const DifyStandardWorkflowEditor: React.FC = () => {
       const layerHeight = (layerNodes.length - 1) * nodeSpacing;
       let layerStartY = startY - layerHeight / 2;
       
-      // 如果该层有多个节点，增加额外间距避免连线穿过
+      // 智能间距计算 - 根据连线数量动态调整
       if (layerNodes.length > 2) {
-        const extraSpacing = 50; // 额外间距
+        const extraSpacing = 80; // 增加额外间距
         layerStartY = startY - (layerHeight + extraSpacing * (layerNodes.length - 1)) / 2;
       }
       
       // 计算该节点的Y位置，考虑连线避让
       let nodeY = layerStartY + indexInLayer * nodeSpacing;
       
-      // 如果有多个输入连线，稍微调整位置避免连线重叠
+      // 分析该节点的连线情况，进行智能避让
       const inputConnections = edges.filter(e => e.target === node.id);
-      if (inputConnections.length > 1) {
-        nodeY += (indexInLayer % 2) * 30; // 交错排列
+      const outputConnections = edges.filter(e => e.source === node.id);
+      
+      // 如果是连接密集的节点，增加垂直偏移避免连线交叉
+      const totalConnections = inputConnections.length + outputConnections.length;
+      if (totalConnections > 2) {
+        // 连接多的节点适当偏移，为连线让出空间
+        const offsetMultiplier = Math.floor(totalConnections / 2);
+        nodeY += (indexInLayer % 2 === 0 ? 1 : -1) * offsetMultiplier * 40;
+      }
+      
+      // 特殊处理：如果节点在中间层且有多条连线穿过，额外偏移
+      if (layer > 0 && layer < layers.length - 1 && totalConnections > 1) {
+        nodeY += (indexInLayer % 3 - 1) * 60; // 三向偏移：-60, 0, +60
       }
       
       return {
@@ -2099,15 +2110,15 @@ const DifyStandardWorkflowEditor: React.FC = () => {
         <Box
           sx={{
             position: 'fixed',
-            top: '25vh', // 从视口25%位置开始
+            bottom: 0, // 固定在页面底部
             right: 0,
-            width: '320px',
-            height: '50vh', // 50%视口高度，更美观
+            width: '100%', // 占满页面宽度
+            height: '40vh', // 40%视口高度
             backgroundColor: '#ffffff',
-            borderLeft: '1px solid #e2e8f0',
-            borderRadius: '12px 0 0 12px',
-            boxShadow: '-4px 0 16px rgba(0, 0, 0, 0.15)',
-            transform: configPanelOpen ? 'translateX(0)' : 'translateX(100%)',
+            borderTop: '1px solid #e2e8f0',
+            borderRadius: '12px 12px 0 0',
+            boxShadow: '0 -4px 16px rgba(0, 0, 0, 0.15)',
+            transform: configPanelOpen ? 'translateY(0)' : 'translateY(100%)',
             transition: 'transform 0.3s ease-in-out',
             zIndex: 1200,
             overflow: 'auto',
