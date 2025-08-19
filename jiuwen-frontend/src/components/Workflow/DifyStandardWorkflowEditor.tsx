@@ -995,6 +995,49 @@ const DifyNodeLibrary = ({
   );
 };
 
+// 缩放显示组件 - 显示当前缩放比例
+const ZoomDisplay: React.FC = () => {
+  const { getViewport } = useReactFlow();
+  const [zoom, setZoom] = useState(1);
+
+  useEffect(() => {
+    const updateZoom = () => {
+      const viewport = getViewport();
+      setZoom(viewport.zoom);
+    };
+
+    // 初始化缩放值
+    updateZoom();
+
+    // 监听缩放变化
+    const interval = setInterval(updateZoom, 100);
+    return () => clearInterval(interval);
+  }, [getViewport]);
+
+  return (
+    <Box
+      sx={{
+        position: 'absolute',
+        bottom: 16,
+        right: 16,
+        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+        border: '1px solid #e2e8f0',
+        borderRadius: '8px',
+        padding: '8px 12px',
+        fontSize: '12px',
+        fontWeight: 500,
+        color: '#64748b',
+        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+        zIndex: 1000,
+        minWidth: '60px',
+        textAlign: 'center',
+      }}
+    >
+      {Math.round(zoom * 100)}%
+    </Box>
+  );
+};
+
 // 自动布局处理组件 - 在ReactFlowProvider内部使用useReactFlow
 const AutoLayoutHandler: React.FC<{ onAutoLayout: () => void }> = ({ onAutoLayout }) => {
   const { fitView, getViewport, setViewport } = useReactFlow();
@@ -1751,6 +1794,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
         }}>
           <ReactFlowProvider>
             <AutoLayoutHandler onAutoLayout={autoLayout} />
+            <ZoomDisplay />
             <ReactFlow
               nodes={nodes}
               edges={edges}
@@ -1786,7 +1830,7 @@ const DifyStandardWorkflowEditor: React.FC = () => {
               panOnScrollSpeed={0.5}
               nodeOrigin={[0.5, 0.5]}
               minZoom={0.1}
-              maxZoom={2}
+              maxZoom={2.0}
               defaultViewport={{ x: 0, y: 0, zoom: 1 }}
               snapToGrid={false}
               snapGrid={[15, 15]}
